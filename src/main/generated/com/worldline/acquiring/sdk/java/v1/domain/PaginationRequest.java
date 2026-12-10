@@ -13,21 +13,21 @@ public class PaginationRequest {
     private String searchId;
 
     /**
-     * The index of the first item in the current page of search results.
+     * The index of the first item in the current page of search results. The index starts at 0, so the first item has index 0.
      */
     public Integer getFromIndex() {
         return fromIndex;
     }
 
     /**
-     * The index of the first item in the current page of search results.
+     * The index of the first item in the current page of search results. The index starts at 0, so the first item has index 0.
      */
     public void setFromIndex(Integer value) {
         this.fromIndex = value;
     }
 
     /**
-     * The index of the first item in the current page of search results.
+     * The index of the first item in the current page of search results. The index starts at 0, so the first item has index 0.
      */
     public PaginationRequest withFromIndex(Integer value) {
         this.fromIndex = value;
@@ -35,21 +35,21 @@ public class PaginationRequest {
     }
 
     /**
-     * The number of items to be included in a page of search results.
+     * The number of items to be included in a page of search results. The minimum is 1 and the maximum is 500.
      */
     public Integer getPageSize() {
         return pageSize;
     }
 
     /**
-     * The number of items to be included in a page of search results.
+     * The number of items to be included in a page of search results. The minimum is 1 and the maximum is 500.
      */
     public void setPageSize(Integer value) {
         this.pageSize = value;
     }
 
     /**
-     * The number of items to be included in a page of search results.
+     * The number of items to be included in a page of search results. The minimum is 1 and the maximum is 500.
      */
     public PaginationRequest withPageSize(Integer value) {
         this.pageSize = value;

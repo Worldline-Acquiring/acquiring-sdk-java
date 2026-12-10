@@ -18,7 +18,8 @@ public class DisputeDateTimeData {
 
     /**
      * The date and time when the dispute was closed, in ISO 8601 format, but without the timezone designator.
-     * Only present if the dispute is closed.
+     * Only present if the dispute is closed. If a closed dispute is reopened, this field is removed;
+     * {@code openedDateTime} keeps its original value.
      */
     public String getClosedDateTime() {
         return closedDateTime;
@@ -26,7 +27,8 @@ public class DisputeDateTimeData {
 
     /**
      * The date and time when the dispute was closed, in ISO 8601 format, but without the timezone designator.
-     * Only present if the dispute is closed.
+     * Only present if the dispute is closed. If a closed dispute is reopened, this field is removed;
+     * {@code openedDateTime} keeps its original value.
      */
     public void setClosedDateTime(String value) {
         this.closedDateTime = value;
@@ -34,7 +36,8 @@ public class DisputeDateTimeData {
 
     /**
      * The date and time when the dispute was closed, in ISO 8601 format, but without the timezone designator.
-     * Only present if the dispute is closed.
+     * Only present if the dispute is closed. If a closed dispute is reopened, this field is removed;
+     * {@code openedDateTime} keeps its original value.
      */
     public DisputeDateTimeData withClosedDateTime(String value) {
         this.closedDateTime = value;
@@ -93,8 +96,13 @@ public class DisputeDateTimeData {
 
     /**
      * The date when a response to the dispute is due.
-     * This field is typically relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, to indicate the deadline to respond
+     * This field is only relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, to indicate the deadline to respond
      * to the dispute.
+     * <p>
+     * You can still respond after this date as long as the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, but the acquirer
+     * might not take your response into account. After this date, the acquirer continues without waiting for your
+     * response: it either accepts the dispute ({@code disputeStatus} &quot;UNSUCCESSFUL_DEFENSE&quot;, category {@code LOST}) or continues
+     * the dispute ({@code disputeStatus} &quot;REVIEW_BY_ISSUER&quot;, category {@code IN_PROGRESS}).
      */
     public LocalDate getResponseDueDate() {
         return responseDueDate;
@@ -102,8 +110,13 @@ public class DisputeDateTimeData {
 
     /**
      * The date when a response to the dispute is due.
-     * This field is typically relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, to indicate the deadline to respond
+     * This field is only relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, to indicate the deadline to respond
      * to the dispute.
+     * <p>
+     * You can still respond after this date as long as the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, but the acquirer
+     * might not take your response into account. After this date, the acquirer continues without waiting for your
+     * response: it either accepts the dispute ({@code disputeStatus} &quot;UNSUCCESSFUL_DEFENSE&quot;, category {@code LOST}) or continues
+     * the dispute ({@code disputeStatus} &quot;REVIEW_BY_ISSUER&quot;, category {@code IN_PROGRESS}).
      */
     public void setResponseDueDate(LocalDate value) {
         this.responseDueDate = value;
@@ -111,8 +124,13 @@ public class DisputeDateTimeData {
 
     /**
      * The date when a response to the dispute is due.
-     * This field is typically relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, to indicate the deadline to respond
+     * This field is only relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, to indicate the deadline to respond
      * to the dispute.
+     * <p>
+     * You can still respond after this date as long as the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, but the acquirer
+     * might not take your response into account. After this date, the acquirer continues without waiting for your
+     * response: it either accepts the dispute ({@code disputeStatus} &quot;UNSUCCESSFUL_DEFENSE&quot;, category {@code LOST}) or continues
+     * the dispute ({@code disputeStatus} &quot;REVIEW_BY_ISSUER&quot;, category {@code IN_PROGRESS}).
      */
     public DisputeDateTimeData withResponseDueDate(LocalDate value) {
         this.responseDueDate = value;

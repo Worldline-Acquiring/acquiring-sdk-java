@@ -341,9 +341,10 @@ public class SearchDisputesRequest {
      * Pagination details for paginated responses.
      * <p>
      * First request: Omit {@code searchId}, set {@code fromIndex}=0, {@code pageSize}=20
-     * Subsequent requests: Use {@code searchId} from previous response to maintain query context.
+     * Subsequent requests: Use {@code searchId} from previous response to maintain query context, and set {@code fromIndex} to the
+     * previous {@code lastIndex} + 1.
      * <p>
-     * Note: {@code searchId} expires after 24 hours. If you should perform your original search request again.
+     * Note: {@code searchId} expires after 24 hours. After that, perform your original search request again, without {@code searchId}.
      */
     public PaginationRequest getPagination() {
         return pagination;
@@ -353,9 +354,10 @@ public class SearchDisputesRequest {
      * Pagination details for paginated responses.
      * <p>
      * First request: Omit {@code searchId}, set {@code fromIndex}=0, {@code pageSize}=20
-     * Subsequent requests: Use {@code searchId} from previous response to maintain query context.
+     * Subsequent requests: Use {@code searchId} from previous response to maintain query context, and set {@code fromIndex} to the
+     * previous {@code lastIndex} + 1.
      * <p>
-     * Note: {@code searchId} expires after 24 hours. If you should perform your original search request again.
+     * Note: {@code searchId} expires after 24 hours. After that, perform your original search request again, without {@code searchId}.
      */
     public void setPagination(PaginationRequest value) {
         this.pagination = value;
@@ -365,9 +367,10 @@ public class SearchDisputesRequest {
      * Pagination details for paginated responses.
      * <p>
      * First request: Omit {@code searchId}, set {@code fromIndex}=0, {@code pageSize}=20
-     * Subsequent requests: Use {@code searchId} from previous response to maintain query context.
+     * Subsequent requests: Use {@code searchId} from previous response to maintain query context, and set {@code fromIndex} to the
+     * previous {@code lastIndex} + 1.
      * <p>
-     * Note: {@code searchId} expires after 24 hours. If you should perform your original search request again.
+     * Note: {@code searchId} expires after 24 hours. After that, perform your original search request again, without {@code searchId}.
      */
     public SearchDisputesRequest withPagination(PaginationRequest value) {
         this.pagination = value;

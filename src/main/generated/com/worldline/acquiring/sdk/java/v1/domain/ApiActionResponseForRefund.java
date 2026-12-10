@@ -8,6 +8,8 @@ public class ApiActionResponseForRefund {
 
     private AdditionalResponseData additionalResponseData;
 
+    private String authorizationCode;
+
     private String operationId;
 
     private ApiRefundSummaryForResponse refund;
@@ -39,6 +41,28 @@ public class ApiActionResponseForRefund {
      */
     public ApiActionResponseForRefund withAdditionalResponseData(AdditionalResponseData value) {
         this.additionalResponseData = value;
+        return this;
+    }
+
+    /**
+     * Authorization approval code
+     */
+    public String getAuthorizationCode() {
+        return authorizationCode;
+    }
+
+    /**
+     * Authorization approval code
+     */
+    public void setAuthorizationCode(String value) {
+        this.authorizationCode = value;
+    }
+
+    /**
+     * Authorization approval code
+     */
+    public ApiActionResponseForRefund withAuthorizationCode(String value) {
+        this.authorizationCode = value;
         return this;
     }
 

@@ -125,33 +125,51 @@ public class SearchDisputeEntriesRequest {
     }
 
     /**
-     * If true, the summary of the dispute case will be included in the response for dispute entries search.
-     * The dispute case summary includes key information about the dispute case such as the current status,
-     * the reason for the dispute and the amount of the disputed transaction. This can be useful to provide context
-     * about the dispute case when searching for specific dispute entries.<br>
-     * False by default.
+     * If true, each dispute entry in the response includes a {@code disputeSummary} object with key information about its dispute
+     * case:
+     * <ul>
+     *   <li>the acquirer dispute reference,</li>
+     *   <li>the unified category and reason,</li>
+     *   <li>the scheme reason and its description,</li>
+     *   <li>a summary of the original transaction, and</li>
+     *   <li>the merchant data.
+     * The summary doesn't include the status or the amounts of the dispute. To get them, retrieve the dispute.
+     * False by default.</li>
+     * </ul>
      */
     public Boolean getIncludeDisputeSummary() {
         return includeDisputeSummary;
     }
 
     /**
-     * If true, the summary of the dispute case will be included in the response for dispute entries search.
-     * The dispute case summary includes key information about the dispute case such as the current status,
-     * the reason for the dispute and the amount of the disputed transaction. This can be useful to provide context
-     * about the dispute case when searching for specific dispute entries.<br>
-     * False by default.
+     * If true, each dispute entry in the response includes a {@code disputeSummary} object with key information about its dispute
+     * case:
+     * <ul>
+     *   <li>the acquirer dispute reference,</li>
+     *   <li>the unified category and reason,</li>
+     *   <li>the scheme reason and its description,</li>
+     *   <li>a summary of the original transaction, and</li>
+     *   <li>the merchant data.
+     * The summary doesn't include the status or the amounts of the dispute. To get them, retrieve the dispute.
+     * False by default.</li>
+     * </ul>
      */
     public void setIncludeDisputeSummary(Boolean value) {
         this.includeDisputeSummary = value;
     }
 
     /**
-     * If true, the summary of the dispute case will be included in the response for dispute entries search.
-     * The dispute case summary includes key information about the dispute case such as the current status,
-     * the reason for the dispute and the amount of the disputed transaction. This can be useful to provide context
-     * about the dispute case when searching for specific dispute entries.<br>
-     * False by default.
+     * If true, each dispute entry in the response includes a {@code disputeSummary} object with key information about its dispute
+     * case:
+     * <ul>
+     *   <li>the acquirer dispute reference,</li>
+     *   <li>the unified category and reason,</li>
+     *   <li>the scheme reason and its description,</li>
+     *   <li>a summary of the original transaction, and</li>
+     *   <li>the merchant data.
+     * The summary doesn't include the status or the amounts of the dispute. To get them, retrieve the dispute.
+     * False by default.</li>
+     * </ul>
      */
     public SearchDisputeEntriesRequest withIncludeDisputeSummary(Boolean value) {
         this.includeDisputeSummary = value;
@@ -211,9 +229,10 @@ public class SearchDisputeEntriesRequest {
      * Pagination details for paginated responses.
      * <p>
      * First request: Omit {@code searchId}, set {@code fromIndex}=0, {@code pageSize}=20
-     * Subsequent requests: Use {@code searchId} from previous response to maintain query context.
+     * Subsequent requests: Use {@code searchId} from previous response to maintain query context, and set {@code fromIndex} to the
+     * previous {@code lastIndex} + 1.
      * <p>
-     * Note: {@code searchId} expires after 24 hours. If you should perform your original search request again.
+     * Note: {@code searchId} expires after 24 hours. After that, perform your original search request again, without {@code searchId}.
      */
     public PaginationRequest getPagination() {
         return pagination;
@@ -223,9 +242,10 @@ public class SearchDisputeEntriesRequest {
      * Pagination details for paginated responses.
      * <p>
      * First request: Omit {@code searchId}, set {@code fromIndex}=0, {@code pageSize}=20
-     * Subsequent requests: Use {@code searchId} from previous response to maintain query context.
+     * Subsequent requests: Use {@code searchId} from previous response to maintain query context, and set {@code fromIndex} to the
+     * previous {@code lastIndex} + 1.
      * <p>
-     * Note: {@code searchId} expires after 24 hours. If you should perform your original search request again.
+     * Note: {@code searchId} expires after 24 hours. After that, perform your original search request again, without {@code searchId}.
      */
     public void setPagination(PaginationRequest value) {
         this.pagination = value;
@@ -235,9 +255,10 @@ public class SearchDisputeEntriesRequest {
      * Pagination details for paginated responses.
      * <p>
      * First request: Omit {@code searchId}, set {@code fromIndex}=0, {@code pageSize}=20
-     * Subsequent requests: Use {@code searchId} from previous response to maintain query context.
+     * Subsequent requests: Use {@code searchId} from previous response to maintain query context, and set {@code fromIndex} to the
+     * previous {@code lastIndex} + 1.
      * <p>
-     * Note: {@code searchId} expires after 24 hours. If you should perform your original search request again.
+     * Note: {@code searchId} expires after 24 hours. After that, perform your original search request again, without {@code searchId}.
      */
     public SearchDisputeEntriesRequest withPagination(PaginationRequest value) {
         this.pagination = value;

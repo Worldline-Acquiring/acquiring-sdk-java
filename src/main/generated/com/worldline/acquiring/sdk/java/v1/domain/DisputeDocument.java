@@ -13,21 +13,48 @@ public class DisputeDocument {
     private String mimeType;
 
     /**
-     * The unique identifier of a document submitted as evidence for the dispute case, if applicable.
+     * The identifier of a document related to the dispute case.
+     * <p>
+     * The identifier changes once the document is linked to a dispute:
+     * <ul>
+     *   <li>When you upload a document, we return a temporary identifier. Use it only in the
+     * {@code documentIds} of <a href="#operation/submitEvidence">Submit Evidence</a>.</li>
+     *   <li>After the evidence is submitted, the document gets a permanent identifier. This identifier is shown in the dispute's
+     * entries and is the one you use with <a href="#operation/getDisputeDocument">Retrieve Dispute Document</a>.
+     * The temporary identifier can no longer be used.</li>
+     * </ul>
      */
     public String getDocumentId() {
         return documentId;
     }
 
     /**
-     * The unique identifier of a document submitted as evidence for the dispute case, if applicable.
+     * The identifier of a document related to the dispute case.
+     * <p>
+     * The identifier changes once the document is linked to a dispute:
+     * <ul>
+     *   <li>When you upload a document, we return a temporary identifier. Use it only in the
+     * {@code documentIds} of <a href="#operation/submitEvidence">Submit Evidence</a>.</li>
+     *   <li>After the evidence is submitted, the document gets a permanent identifier. This identifier is shown in the dispute's
+     * entries and is the one you use with <a href="#operation/getDisputeDocument">Retrieve Dispute Document</a>.
+     * The temporary identifier can no longer be used.</li>
+     * </ul>
      */
     public void setDocumentId(String value) {
         this.documentId = value;
     }
 
     /**
-     * The unique identifier of a document submitted as evidence for the dispute case, if applicable.
+     * The identifier of a document related to the dispute case.
+     * <p>
+     * The identifier changes once the document is linked to a dispute:
+     * <ul>
+     *   <li>When you upload a document, we return a temporary identifier. Use it only in the
+     * {@code documentIds} of <a href="#operation/submitEvidence">Submit Evidence</a>.</li>
+     *   <li>After the evidence is submitted, the document gets a permanent identifier. This identifier is shown in the dispute's
+     * entries and is the one you use with <a href="#operation/getDisputeDocument">Retrieve Dispute Document</a>.
+     * The temporary identifier can no longer be used.</li>
+     * </ul>
      */
     public DisputeDocument withDocumentId(String value) {
         this.documentId = value;

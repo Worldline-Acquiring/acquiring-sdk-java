@@ -85,14 +85,18 @@ public class SubmitEvidenceRequest {
     }
 
     /**
-     * Optional: Challenge only a partial amount of the dispute. By providing this value, you accept
-     * automatic liability for the remaining disputed amount.
+     * Optional: Challenge only a partial amount of the dispute. By providing this value, you instruct the acquirer to continue the
+     * dispute only in respect of the partial amount and accept liability for the remaining disputed amount. The final decision
+     * rests with the acquirer, who will, however, generally comply with such instructions.
      * <p>
      * Rules:
      * <ul>
      *   <li>Must be greater than 0</li>
      *   <li>Must not exceed {@code originalDisputeAmount}</li>
      *   <li>All submitted evidence will be applied only to defending this partial amount</li>
+     *   <li>Can be provided in a different currency than the {@code originalDisputeAmount} if needed. We will convert it to the dispute currency.
+     * Note that exchange rate differences may apply and we advise you to always use the same currency as the {@code originalDisputeAmount}
+     * to avoid unexpected discrepancies.</li>
      * </ul>
      * <p>
      * Example: If dispute is EUR 100 and {@code partialAmount} is EUR 30, you're defending EUR 30 and accepting
@@ -103,14 +107,18 @@ public class SubmitEvidenceRequest {
     }
 
     /**
-     * Optional: Challenge only a partial amount of the dispute. By providing this value, you accept
-     * automatic liability for the remaining disputed amount.
+     * Optional: Challenge only a partial amount of the dispute. By providing this value, you instruct the acquirer to continue the
+     * dispute only in respect of the partial amount and accept liability for the remaining disputed amount. The final decision
+     * rests with the acquirer, who will, however, generally comply with such instructions.
      * <p>
      * Rules:
      * <ul>
      *   <li>Must be greater than 0</li>
      *   <li>Must not exceed {@code originalDisputeAmount}</li>
      *   <li>All submitted evidence will be applied only to defending this partial amount</li>
+     *   <li>Can be provided in a different currency than the {@code originalDisputeAmount} if needed. We will convert it to the dispute currency.
+     * Note that exchange rate differences may apply and we advise you to always use the same currency as the {@code originalDisputeAmount}
+     * to avoid unexpected discrepancies.</li>
      * </ul>
      * <p>
      * Example: If dispute is EUR 100 and {@code partialAmount} is EUR 30, you're defending EUR 30 and accepting
@@ -121,14 +129,18 @@ public class SubmitEvidenceRequest {
     }
 
     /**
-     * Optional: Challenge only a partial amount of the dispute. By providing this value, you accept
-     * automatic liability for the remaining disputed amount.
+     * Optional: Challenge only a partial amount of the dispute. By providing this value, you instruct the acquirer to continue the
+     * dispute only in respect of the partial amount and accept liability for the remaining disputed amount. The final decision
+     * rests with the acquirer, who will, however, generally comply with such instructions.
      * <p>
      * Rules:
      * <ul>
      *   <li>Must be greater than 0</li>
      *   <li>Must not exceed {@code originalDisputeAmount}</li>
      *   <li>All submitted evidence will be applied only to defending this partial amount</li>
+     *   <li>Can be provided in a different currency than the {@code originalDisputeAmount} if needed. We will convert it to the dispute currency.
+     * Note that exchange rate differences may apply and we advise you to always use the same currency as the {@code originalDisputeAmount}
+     * to avoid unexpected discrepancies.</li>
      * </ul>
      * <p>
      * Example: If dispute is EUR 100 and {@code partialAmount} is EUR 30, you're defending EUR 30 and accepting

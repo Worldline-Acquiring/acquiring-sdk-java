@@ -13,21 +13,24 @@ public class PaginationResponse {
     private Integer totalCount;
 
     /**
-     * The index of the last item in the current page of search results.
+     * The index of the last item in the current page of search results. The index starts at 0.
+     * For example, the first page with {@code fromIndex} 0 and {@code pageSize} 20 has {@code lastIndex} 19.
      */
     public Integer getLastIndex() {
         return lastIndex;
     }
 
     /**
-     * The index of the last item in the current page of search results.
+     * The index of the last item in the current page of search results. The index starts at 0.
+     * For example, the first page with {@code fromIndex} 0 and {@code pageSize} 20 has {@code lastIndex} 19.
      */
     public void setLastIndex(Integer value) {
         this.lastIndex = value;
     }
 
     /**
-     * The index of the last item in the current page of search results.
+     * The index of the last item in the current page of search results. The index starts at 0.
+     * For example, the first page with {@code fromIndex} 0 and {@code pageSize} 20 has {@code lastIndex} 19.
      */
     public PaginationResponse withLastIndex(Integer value) {
         this.lastIndex = value;
@@ -60,21 +63,24 @@ public class PaginationResponse {
     }
 
     /**
-     * The total number of items matching the search criteria.
+     * The total number of items matching the search criteria, up to 5,000.
+     * If the value is 5,000, more items may match your search criteria. Narrow your search criteria to get fewer results.
      */
     public Integer getTotalCount() {
         return totalCount;
     }
 
     /**
-     * The total number of items matching the search criteria.
+     * The total number of items matching the search criteria, up to 5,000.
+     * If the value is 5,000, more items may match your search criteria. Narrow your search criteria to get fewer results.
      */
     public void setTotalCount(Integer value) {
         this.totalCount = value;
     }
 
     /**
-     * The total number of items matching the search criteria.
+     * The total number of items matching the search criteria, up to 5,000.
+     * If the value is 5,000, more items may match your search criteria. Narrow your search criteria to get fewer results.
      */
     public PaginationResponse withTotalCount(Integer value) {
         this.totalCount = value;

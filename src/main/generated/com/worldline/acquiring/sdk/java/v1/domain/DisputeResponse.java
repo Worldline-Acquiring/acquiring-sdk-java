@@ -26,10 +26,9 @@ public class DisputeResponse {
      * {@code unifiedCategory} is a high level category of the dispute reason, that we use to group similar
      * {@code unifiedReason} values together.
      * <p>
-     * The {@code disputeStatus} field represents the current status of the dispute. The possible values
-     * for this field are specific to each card scheme, but we also provide a {@code disputeStatusCategory}
-     * field that groups the different {@code disputeStatus} values into a few high level categories that
-     * are consistent across all schemes. This allows you to easily filter disputes based on the
+     * The {@code disputeStatus} field represents the current status of the dispute. We also provide a
+     * {@code disputeStatusCategory} field that groups the different {@code disputeStatus} values into a few high
+     * level categories. This allows you to easily filter disputes based on the
      * {@code disputeStatusCategory}, while still having the {@code disputeStatus} available for reference.
      * <p>
      * The {@code disputeStage} field represents the current stage of the dispute in the dispute lifecycle.
@@ -37,12 +36,13 @@ public class DisputeResponse {
      * its lifecycle, such as &quot;DISPUTE&quot;, &quot;PRE_ARBITRATION&quot;, &quot;ARBITRATION&quot;, etc.
      * <p>
      * The {@code originalDisputeAmount} object represents the original amount of the dispute when it was first
-     * created. This amount can change during the lifecycle of the dispute, for example if the cardholder
-     * disputes only part of the original transaction amount, or if there are fees applied to the dispute.
-     * The {@code merchantBalanceAmount} field represents the current amount that's charged to or credited
-     * back to the merchant for this dispute. This amount can be different from the {@code originalDisputeAmount}
-     * due to partial disputes, fees, or if the dispute was challenged by the merchant and is currently
-     * being reviewed by the card scheme.
+     * created. This amount doesn't change during the lifecycle of the dispute, also not when only part of it is defended.
+     * The {@code merchantBalanceAmount} object shows the net amount debited from or credited to the
+     * merchant for this dispute so far, with {@code debitCreditIndicator} giving the direction. Debits
+     * and credits are handled separately from the dispute flow: they can happen at any point in
+     * the lifecycle, more than once, for part of the amount, or not at all. Changes can take up to
+     * 24 hours to appear. Don't use this amount to work out the dispute's status or outcome; use
+     * {@code disputeStatus} and {@code disputeStatusCategory} for that.
      * <p>
      * The {@code disputeReferences} object contains a set of references related to the dispute, such as the
      * acquirer dispute reference and the scheme dispute reference. These references can be used when
@@ -50,7 +50,7 @@ public class DisputeResponse {
      * <p>
      * The {@code DisputeDateTimeData} object contains a set of date time fields related to the
      * dispute, such as the opened date, response due date, closed date, etc. These fields can provide more
-     * context on the timeline of the dispute. When the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, the
+     * context on the timeline of the dispute. When the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, the
      * {@code responseDueDate} field indicates the deadline to respond to the dispute.
      * <p>
      * The {@code originalTransactionData} object contains data related to the original transaction that led to the
@@ -66,7 +66,7 @@ public class DisputeResponse {
      * parameter to {@code true} when retrieving the dispute details. Each entry in the history represents a step
      * in the lifecycle of the dispute, such as when the dispute was opened, when evidence was requested by the
      * acquirer, when evidence was provided by the merchant, when a credit adjustment was made by the acquirer,
-     * etc. The history is ordered from the oldest entry to the most recent one.
+     * etc. The entries are sorted on {@code entryDateTime}, newest first.
      */
     public DisputeCaseWithEntries getDispute() {
         return dispute;
@@ -88,10 +88,9 @@ public class DisputeResponse {
      * {@code unifiedCategory} is a high level category of the dispute reason, that we use to group similar
      * {@code unifiedReason} values together.
      * <p>
-     * The {@code disputeStatus} field represents the current status of the dispute. The possible values
-     * for this field are specific to each card scheme, but we also provide a {@code disputeStatusCategory}
-     * field that groups the different {@code disputeStatus} values into a few high level categories that
-     * are consistent across all schemes. This allows you to easily filter disputes based on the
+     * The {@code disputeStatus} field represents the current status of the dispute. We also provide a
+     * {@code disputeStatusCategory} field that groups the different {@code disputeStatus} values into a few high
+     * level categories. This allows you to easily filter disputes based on the
      * {@code disputeStatusCategory}, while still having the {@code disputeStatus} available for reference.
      * <p>
      * The {@code disputeStage} field represents the current stage of the dispute in the dispute lifecycle.
@@ -99,12 +98,13 @@ public class DisputeResponse {
      * its lifecycle, such as &quot;DISPUTE&quot;, &quot;PRE_ARBITRATION&quot;, &quot;ARBITRATION&quot;, etc.
      * <p>
      * The {@code originalDisputeAmount} object represents the original amount of the dispute when it was first
-     * created. This amount can change during the lifecycle of the dispute, for example if the cardholder
-     * disputes only part of the original transaction amount, or if there are fees applied to the dispute.
-     * The {@code merchantBalanceAmount} field represents the current amount that's charged to or credited
-     * back to the merchant for this dispute. This amount can be different from the {@code originalDisputeAmount}
-     * due to partial disputes, fees, or if the dispute was challenged by the merchant and is currently
-     * being reviewed by the card scheme.
+     * created. This amount doesn't change during the lifecycle of the dispute, also not when only part of it is defended.
+     * The {@code merchantBalanceAmount} object shows the net amount debited from or credited to the
+     * merchant for this dispute so far, with {@code debitCreditIndicator} giving the direction. Debits
+     * and credits are handled separately from the dispute flow: they can happen at any point in
+     * the lifecycle, more than once, for part of the amount, or not at all. Changes can take up to
+     * 24 hours to appear. Don't use this amount to work out the dispute's status or outcome; use
+     * {@code disputeStatus} and {@code disputeStatusCategory} for that.
      * <p>
      * The {@code disputeReferences} object contains a set of references related to the dispute, such as the
      * acquirer dispute reference and the scheme dispute reference. These references can be used when
@@ -112,7 +112,7 @@ public class DisputeResponse {
      * <p>
      * The {@code DisputeDateTimeData} object contains a set of date time fields related to the
      * dispute, such as the opened date, response due date, closed date, etc. These fields can provide more
-     * context on the timeline of the dispute. When the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, the
+     * context on the timeline of the dispute. When the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, the
      * {@code responseDueDate} field indicates the deadline to respond to the dispute.
      * <p>
      * The {@code originalTransactionData} object contains data related to the original transaction that led to the
@@ -128,7 +128,7 @@ public class DisputeResponse {
      * parameter to {@code true} when retrieving the dispute details. Each entry in the history represents a step
      * in the lifecycle of the dispute, such as when the dispute was opened, when evidence was requested by the
      * acquirer, when evidence was provided by the merchant, when a credit adjustment was made by the acquirer,
-     * etc. The history is ordered from the oldest entry to the most recent one.
+     * etc. The entries are sorted on {@code entryDateTime}, newest first.
      */
     public void setDispute(DisputeCaseWithEntries value) {
         this.dispute = value;
@@ -150,10 +150,9 @@ public class DisputeResponse {
      * {@code unifiedCategory} is a high level category of the dispute reason, that we use to group similar
      * {@code unifiedReason} values together.
      * <p>
-     * The {@code disputeStatus} field represents the current status of the dispute. The possible values
-     * for this field are specific to each card scheme, but we also provide a {@code disputeStatusCategory}
-     * field that groups the different {@code disputeStatus} values into a few high level categories that
-     * are consistent across all schemes. This allows you to easily filter disputes based on the
+     * The {@code disputeStatus} field represents the current status of the dispute. We also provide a
+     * {@code disputeStatusCategory} field that groups the different {@code disputeStatus} values into a few high
+     * level categories. This allows you to easily filter disputes based on the
      * {@code disputeStatusCategory}, while still having the {@code disputeStatus} available for reference.
      * <p>
      * The {@code disputeStage} field represents the current stage of the dispute in the dispute lifecycle.
@@ -161,12 +160,13 @@ public class DisputeResponse {
      * its lifecycle, such as &quot;DISPUTE&quot;, &quot;PRE_ARBITRATION&quot;, &quot;ARBITRATION&quot;, etc.
      * <p>
      * The {@code originalDisputeAmount} object represents the original amount of the dispute when it was first
-     * created. This amount can change during the lifecycle of the dispute, for example if the cardholder
-     * disputes only part of the original transaction amount, or if there are fees applied to the dispute.
-     * The {@code merchantBalanceAmount} field represents the current amount that's charged to or credited
-     * back to the merchant for this dispute. This amount can be different from the {@code originalDisputeAmount}
-     * due to partial disputes, fees, or if the dispute was challenged by the merchant and is currently
-     * being reviewed by the card scheme.
+     * created. This amount doesn't change during the lifecycle of the dispute, also not when only part of it is defended.
+     * The {@code merchantBalanceAmount} object shows the net amount debited from or credited to the
+     * merchant for this dispute so far, with {@code debitCreditIndicator} giving the direction. Debits
+     * and credits are handled separately from the dispute flow: they can happen at any point in
+     * the lifecycle, more than once, for part of the amount, or not at all. Changes can take up to
+     * 24 hours to appear. Don't use this amount to work out the dispute's status or outcome; use
+     * {@code disputeStatus} and {@code disputeStatusCategory} for that.
      * <p>
      * The {@code disputeReferences} object contains a set of references related to the dispute, such as the
      * acquirer dispute reference and the scheme dispute reference. These references can be used when
@@ -174,7 +174,7 @@ public class DisputeResponse {
      * <p>
      * The {@code DisputeDateTimeData} object contains a set of date time fields related to the
      * dispute, such as the opened date, response due date, closed date, etc. These fields can provide more
-     * context on the timeline of the dispute. When the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, the
+     * context on the timeline of the dispute. When the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, the
      * {@code responseDueDate} field indicates the deadline to respond to the dispute.
      * <p>
      * The {@code originalTransactionData} object contains data related to the original transaction that led to the
@@ -190,7 +190,7 @@ public class DisputeResponse {
      * parameter to {@code true} when retrieving the dispute details. Each entry in the history represents a step
      * in the lifecycle of the dispute, such as when the dispute was opened, when evidence was requested by the
      * acquirer, when evidence was provided by the merchant, when a credit adjustment was made by the acquirer,
-     * etc. The history is ordered from the oldest entry to the most recent one.
+     * etc. The entries are sorted on {@code entryDateTime}, newest first.
      */
     public DisputeResponse withDispute(DisputeCaseWithEntries value) {
         this.dispute = value;

@@ -65,11 +65,11 @@ public class SignedAmountData {
     }
 
     /**
-     * Indicates whether the dispute is for a debit or credit transaction.<br>
+     * Indicates whether the amount is debited from or credited to the merchant. Always returned.
      * Possible values are:
      * <ul>
-     *   <li>DEBIT (The merchant receives funds)</li>
-     *   <li>CREDIT (The merchant loses funds)</li>
+     *   <li>DEBIT (The merchant is debited)</li>
+     *   <li>CREDIT (The merchant is credited)</li>
      * </ul>
      */
     public String getDebitCreditIndicator() {
@@ -77,11 +77,11 @@ public class SignedAmountData {
     }
 
     /**
-     * Indicates whether the dispute is for a debit or credit transaction.<br>
+     * Indicates whether the amount is debited from or credited to the merchant. Always returned.
      * Possible values are:
      * <ul>
-     *   <li>DEBIT (The merchant receives funds)</li>
-     *   <li>CREDIT (The merchant loses funds)</li>
+     *   <li>DEBIT (The merchant is debited)</li>
+     *   <li>CREDIT (The merchant is credited)</li>
      * </ul>
      */
     public void setDebitCreditIndicator(String value) {
@@ -89,11 +89,11 @@ public class SignedAmountData {
     }
 
     /**
-     * Indicates whether the dispute is for a debit or credit transaction.<br>
+     * Indicates whether the amount is debited from or credited to the merchant. Always returned.
      * Possible values are:
      * <ul>
-     *   <li>DEBIT (The merchant receives funds)</li>
-     *   <li>CREDIT (The merchant loses funds)</li>
+     *   <li>DEBIT (The merchant is debited)</li>
+     *   <li>CREDIT (The merchant is credited)</li>
      * </ul>
      */
     public SignedAmountData withDebitCreditIndicator(String value) {

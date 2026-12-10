@@ -192,7 +192,7 @@ public class DisputeEntry {
      *       <li>{@code Iss-PArb} (Issuer Pre-Arbitration (full/partial))</li>
      *       <li>{@code Iss-PComp} (Issuer Pre-Compliance)</li>
      *       <li>{@code Iss-Arb} (Issuer Arbitration)</li>
-     *       <li>'Iss-Comp' (Issuer Compliance)</li>
+     *       <li>{@code Iss-Comp} (Issuer Compliance)</li>
      *       <li>{@code Acq-PArb} (Acquirer Pre-Arbitration (full/partial))</li>
      *       <li>{@code Acq-PComp} (Acquirer Pre-Compliance)</li>
      *       <li>{@code Acq-Arb} (Acquirer Arbitration)</li>
@@ -216,7 +216,7 @@ public class DisputeEntry {
      *   <li>For EVIDENCE entryCategory:
      *     <ul>
      *       <li>{@code Acq-EvidenceReq} (Acquirer request evidence from Merchant)</li>
-     *       <li>{@code Acq-EvidenceRej} (Acquirer reject the evidence submitted by the Merchant)</li>
+     *       <li>{@code Acq-EvidenceRej} (Acquirer reject the evidence submitted by the Merchant - reserved for future use)</li>
      *       <li>{@code Mch-Evidence} (Merchant submitted evidence)</li>
      *       <li>{@code Mch-Accept} (Merchant accepted liability)</li>
      *     </ul>
@@ -246,7 +246,7 @@ public class DisputeEntry {
      *       <li>{@code Iss-PArb} (Issuer Pre-Arbitration (full/partial))</li>
      *       <li>{@code Iss-PComp} (Issuer Pre-Compliance)</li>
      *       <li>{@code Iss-Arb} (Issuer Arbitration)</li>
-     *       <li>'Iss-Comp' (Issuer Compliance)</li>
+     *       <li>{@code Iss-Comp} (Issuer Compliance)</li>
      *       <li>{@code Acq-PArb} (Acquirer Pre-Arbitration (full/partial))</li>
      *       <li>{@code Acq-PComp} (Acquirer Pre-Compliance)</li>
      *       <li>{@code Acq-Arb} (Acquirer Arbitration)</li>
@@ -270,7 +270,7 @@ public class DisputeEntry {
      *   <li>For EVIDENCE entryCategory:
      *     <ul>
      *       <li>{@code Acq-EvidenceReq} (Acquirer request evidence from Merchant)</li>
-     *       <li>{@code Acq-EvidenceRej} (Acquirer reject the evidence submitted by the Merchant)</li>
+     *       <li>{@code Acq-EvidenceRej} (Acquirer reject the evidence submitted by the Merchant - reserved for future use)</li>
      *       <li>{@code Mch-Evidence} (Merchant submitted evidence)</li>
      *       <li>{@code Mch-Accept} (Merchant accepted liability)</li>
      *     </ul>
@@ -300,7 +300,7 @@ public class DisputeEntry {
      *       <li>{@code Iss-PArb} (Issuer Pre-Arbitration (full/partial))</li>
      *       <li>{@code Iss-PComp} (Issuer Pre-Compliance)</li>
      *       <li>{@code Iss-Arb} (Issuer Arbitration)</li>
-     *       <li>'Iss-Comp' (Issuer Compliance)</li>
+     *       <li>{@code Iss-Comp} (Issuer Compliance)</li>
      *       <li>{@code Acq-PArb} (Acquirer Pre-Arbitration (full/partial))</li>
      *       <li>{@code Acq-PComp} (Acquirer Pre-Compliance)</li>
      *       <li>{@code Acq-Arb} (Acquirer Arbitration)</li>
@@ -324,7 +324,7 @@ public class DisputeEntry {
      *   <li>For EVIDENCE entryCategory:
      *     <ul>
      *       <li>{@code Acq-EvidenceReq} (Acquirer request evidence from Merchant)</li>
-     *       <li>{@code Acq-EvidenceRej} (Acquirer reject the evidence submitted by the Merchant)</li>
+     *       <li>{@code Acq-EvidenceRej} (Acquirer reject the evidence submitted by the Merchant - reserved for future use)</li>
      *       <li>{@code Mch-Evidence} (Merchant submitted evidence)</li>
      *       <li>{@code Mch-Accept} (Merchant accepted liability)</li>
      *     </ul>
@@ -419,8 +419,13 @@ public class DisputeEntry {
 
     /**
      * The date when a response to the dispute is due.
-     * This field is typically relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, to indicate the deadline to respond
+     * This field is only relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, to indicate the deadline to respond
      * to the dispute.
+     * <p>
+     * You can still respond after this date as long as the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, but the acquirer
+     * might not take your response into account. After this date, the acquirer continues without waiting for your
+     * response: it either accepts the dispute ({@code disputeStatus} &quot;UNSUCCESSFUL_DEFENSE&quot;, category {@code LOST}) or continues
+     * the dispute ({@code disputeStatus} &quot;REVIEW_BY_ISSUER&quot;, category {@code IN_PROGRESS}).
      */
     public LocalDate getResponseDueDate() {
         return responseDueDate;
@@ -428,8 +433,13 @@ public class DisputeEntry {
 
     /**
      * The date when a response to the dispute is due.
-     * This field is typically relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, to indicate the deadline to respond
+     * This field is only relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, to indicate the deadline to respond
      * to the dispute.
+     * <p>
+     * You can still respond after this date as long as the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, but the acquirer
+     * might not take your response into account. After this date, the acquirer continues without waiting for your
+     * response: it either accepts the dispute ({@code disputeStatus} &quot;UNSUCCESSFUL_DEFENSE&quot;, category {@code LOST}) or continues
+     * the dispute ({@code disputeStatus} &quot;REVIEW_BY_ISSUER&quot;, category {@code IN_PROGRESS}).
      */
     public void setResponseDueDate(LocalDate value) {
         this.responseDueDate = value;
@@ -437,8 +447,13 @@ public class DisputeEntry {
 
     /**
      * The date when a response to the dispute is due.
-     * This field is typically relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, to indicate the deadline to respond
+     * This field is only relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, to indicate the deadline to respond
      * to the dispute.
+     * <p>
+     * You can still respond after this date as long as the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, but the acquirer
+     * might not take your response into account. After this date, the acquirer continues without waiting for your
+     * response: it either accepts the dispute ({@code disputeStatus} &quot;UNSUCCESSFUL_DEFENSE&quot;, category {@code LOST}) or continues
+     * the dispute ({@code disputeStatus} &quot;REVIEW_BY_ISSUER&quot;, category {@code IN_PROGRESS}).
      */
     public DisputeEntry withResponseDueDate(LocalDate value) {
         this.responseDueDate = value;
@@ -534,21 +549,27 @@ public class DisputeEntry {
     }
 
     /**
-     * The unique identifier of the user that triggered the dispute entry, if applicable.
+     * The user that created the dispute entry.
+     * For entries that the acquirer forwarded to you, this is {@code sys_acq}. For entries created through the API,
+     * this is the user ID that belongs to the authenticated API client.
      */
     public String getUserId() {
         return userId;
     }
 
     /**
-     * The unique identifier of the user that triggered the dispute entry, if applicable.
+     * The user that created the dispute entry.
+     * For entries that the acquirer forwarded to you, this is {@code sys_acq}. For entries created through the API,
+     * this is the user ID that belongs to the authenticated API client.
      */
     public void setUserId(String value) {
         this.userId = value;
     }
 
     /**
-     * The unique identifier of the user that triggered the dispute entry, if applicable.
+     * The user that created the dispute entry.
+     * For entries that the acquirer forwarded to you, this is {@code sys_acq}. For entries created through the API,
+     * this is the user ID that belongs to the authenticated API client.
      */
     public DisputeEntry withUserId(String value) {
         this.userId = value;

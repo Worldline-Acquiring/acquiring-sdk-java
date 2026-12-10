@@ -39,7 +39,7 @@ public class DisputeCase {
     /**
      * A set of date time fields related to the dispute case. Depending on the {@code disputeStatus} and
      * {@code disputeStage} of the dispute, different date time fields are relevant. For example, when the
-     * {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, the {@code responseDueDate} field indicates the deadline to respond
+     * {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, the {@code responseDueDate} field indicates the deadline to respond
      * to the dispute.
      * <p>
      * The {@code closedDateTime} field represents the date and time when the dispute was closed. This field is only
@@ -52,7 +52,7 @@ public class DisputeCase {
     /**
      * A set of date time fields related to the dispute case. Depending on the {@code disputeStatus} and
      * {@code disputeStage} of the dispute, different date time fields are relevant. For example, when the
-     * {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, the {@code responseDueDate} field indicates the deadline to respond
+     * {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, the {@code responseDueDate} field indicates the deadline to respond
      * to the dispute.
      * <p>
      * The {@code closedDateTime} field represents the date and time when the dispute was closed. This field is only
@@ -65,7 +65,7 @@ public class DisputeCase {
     /**
      * A set of date time fields related to the dispute case. Depending on the {@code disputeStatus} and
      * {@code disputeStage} of the dispute, different date time fields are relevant. For example, when the
-     * {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, the {@code responseDueDate} field indicates the deadline to respond
+     * {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, the {@code responseDueDate} field indicates the deadline to respond
      * to the dispute.
      * <p>
      * The {@code closedDateTime} field represents the date and time when the dispute was closed. This field is only
@@ -126,7 +126,7 @@ public class DisputeCase {
      * Possible values are:
      * <ul>
      *   <li>CREATED (The dispute case includes no dispute relevant information)</li>
-     *   <li>FRAUD (The dispute case is opened with a fraud report (Issuer cases only))</li>
+     *   <li>FRAUD (The dispute case is opened with a fraud report (Issuer cases only)) - reserved for future use</li>
      *   <li>INQUIRY (Pre-dispute phase)</li>
      *   <li>DISPUTE (The dispute case reached the dispute stage, which includes dispute and representment handling)</li>
      *   <li>PRE_ARBITRATION (The dispute case is in the first stage of the case filing process, before escalation to arbitration)</li>
@@ -145,7 +145,7 @@ public class DisputeCase {
      * Possible values are:
      * <ul>
      *   <li>CREATED (The dispute case includes no dispute relevant information)</li>
-     *   <li>FRAUD (The dispute case is opened with a fraud report (Issuer cases only))</li>
+     *   <li>FRAUD (The dispute case is opened with a fraud report (Issuer cases only)) - reserved for future use</li>
      *   <li>INQUIRY (Pre-dispute phase)</li>
      *   <li>DISPUTE (The dispute case reached the dispute stage, which includes dispute and representment handling)</li>
      *   <li>PRE_ARBITRATION (The dispute case is in the first stage of the case filing process, before escalation to arbitration)</li>
@@ -164,7 +164,7 @@ public class DisputeCase {
      * Possible values are:
      * <ul>
      *   <li>CREATED (The dispute case includes no dispute relevant information)</li>
-     *   <li>FRAUD (The dispute case is opened with a fraud report (Issuer cases only))</li>
+     *   <li>FRAUD (The dispute case is opened with a fraud report (Issuer cases only)) - reserved for future use</li>
      *   <li>INQUIRY (Pre-dispute phase)</li>
      *   <li>DISPUTE (The dispute case reached the dispute stage, which includes dispute and representment handling)</li>
      *   <li>PRE_ARBITRATION (The dispute case is in the first stage of the case filing process, before escalation to arbitration)</li>
@@ -192,21 +192,18 @@ public class DisputeCase {
      *   </li>
      *   <li>For {@code NEEDS_RESPONSE} dispute status category:
      *     <ul>
-     *       <li>EVIDENCE_REQUESTED (Acquirer request evidence from merchant)</li>
+     *       <li>EVIDENCE_REQUEST (Acquirer request evidence from merchant)</li>
      *     </ul>
      *   </li>
      *   <li>For {@code WON} dispute status category:
      *     <ul>
-     *       <li>ISSUER_WITHDRAWN (Issuer withdraw the dispute and accept liability)</li>
-     *       <li>SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful)</li>
-     *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Merchant)</li>
+     *       <li>SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful, or Issuer accepted liability, or Issuer did not respond in time to the Acquirer's last response)</li>
+     *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Acquirer)</li>
      *     </ul>
      *   </li>
      *   <li>For {@code LOST} dispute status category:
      *     <ul>
-     *       <li>UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful)</li>
-     *       <li>UNANSWERED_EXPIRED (Dispute respond time expired, no further defense is possible)</li>
-     *       <li>ACCEPTED (Acquirer accepted liability)</li>
+     *       <li>UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful, or Acquirer accepted liability)</li>
      *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Issuer)</li>
      *     </ul>
      *   </li>
@@ -235,21 +232,18 @@ public class DisputeCase {
      *   </li>
      *   <li>For {@code NEEDS_RESPONSE} dispute status category:
      *     <ul>
-     *       <li>EVIDENCE_REQUESTED (Acquirer request evidence from merchant)</li>
+     *       <li>EVIDENCE_REQUEST (Acquirer request evidence from merchant)</li>
      *     </ul>
      *   </li>
      *   <li>For {@code WON} dispute status category:
      *     <ul>
-     *       <li>ISSUER_WITHDRAWN (Issuer withdraw the dispute and accept liability)</li>
-     *       <li>SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful)</li>
-     *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Merchant)</li>
+     *       <li>SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful, or Issuer accepted liability, or Issuer did not respond in time to the Acquirer's last response)</li>
+     *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Acquirer)</li>
      *     </ul>
      *   </li>
      *   <li>For {@code LOST} dispute status category:
      *     <ul>
-     *       <li>UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful)</li>
-     *       <li>UNANSWERED_EXPIRED (Dispute respond time expired, no further defense is possible)</li>
-     *       <li>ACCEPTED (Acquirer accepted liability)</li>
+     *       <li>UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful, or Acquirer accepted liability)</li>
      *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Issuer)</li>
      *     </ul>
      *   </li>
@@ -278,21 +272,18 @@ public class DisputeCase {
      *   </li>
      *   <li>For {@code NEEDS_RESPONSE} dispute status category:
      *     <ul>
-     *       <li>EVIDENCE_REQUESTED (Acquirer request evidence from merchant)</li>
+     *       <li>EVIDENCE_REQUEST (Acquirer request evidence from merchant)</li>
      *     </ul>
      *   </li>
      *   <li>For {@code WON} dispute status category:
      *     <ul>
-     *       <li>ISSUER_WITHDRAWN (Issuer withdraw the dispute and accept liability)</li>
-     *       <li>SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful)</li>
-     *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Merchant)</li>
+     *       <li>SUCCESSFUL_DEFENSE (Acquirer dispute defense was successful, or Issuer accepted liability, or Issuer did not respond in time to the Acquirer's last response)</li>
+     *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Acquirer)</li>
      *     </ul>
      *   </li>
      *   <li>For {@code LOST} dispute status category:
      *     <ul>
-     *       <li>UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful)</li>
-     *       <li>UNANSWERED_EXPIRED (Dispute respond time expired, no further defense is possible)</li>
-     *       <li>ACCEPTED (Acquirer accepted liability)</li>
+     *       <li>UNSUCCESSFUL_DEFENSE (Acquirer dispute defense was not successful, or Acquirer accepted liability)</li>
      *       <li>SCHEME_RULING (Dispute is escalated and scheme ruled in favor of Issuer)</li>
      *     </ul>
      *   </li>
@@ -313,7 +304,7 @@ public class DisputeCase {
      * <p>
      * Possible values are:
      * <ul>
-     *   <li>IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant currently waits for further status updates.)</li>
+     *   <li>IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant waits for further status updates.)</li>
      *   <li>NEEDS_RESPONSE (The merchant is contacted to provide supporting evidence documents before a deadline)</li>
      *   <li>WON (Dispute case has been won)</li>
      *   <li>LOST (Dispute case has been lost)</li>
@@ -329,7 +320,7 @@ public class DisputeCase {
      * <p>
      * Possible values are:
      * <ul>
-     *   <li>IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant currently waits for further status updates.)</li>
+     *   <li>IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant waits for further status updates.)</li>
      *   <li>NEEDS_RESPONSE (The merchant is contacted to provide supporting evidence documents before a deadline)</li>
      *   <li>WON (Dispute case has been won)</li>
      *   <li>LOST (Dispute case has been lost)</li>
@@ -345,7 +336,7 @@ public class DisputeCase {
      * <p>
      * Possible values are:
      * <ul>
-     *   <li>IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant currently waits for further status updates.)</li>
+     *   <li>IN_PROGRESS (Dispute process is ongoing and has no final decision. The merchant waits for further status updates.)</li>
      *   <li>NEEDS_RESPONSE (The merchant is contacted to provide supporting evidence documents before a deadline)</li>
      *   <li>WON (Dispute case has been won)</li>
      *   <li>LOST (Dispute case has been lost)</li>
@@ -383,21 +374,21 @@ public class DisputeCase {
     }
 
     /**
-     * Amount with an indicator whether it's a debit or credit amount.
+     * Net amount debited from or credited to the merchant for this dispute so far. Updated separately from the dispute status, so it can lag or differ from the outcome.
      */
     public SignedAmountData getMerchantBalanceAmount() {
         return merchantBalanceAmount;
     }
 
     /**
-     * Amount with an indicator whether it's a debit or credit amount.
+     * Net amount debited from or credited to the merchant for this dispute so far. Updated separately from the dispute status, so it can lag or differ from the outcome.
      */
     public void setMerchantBalanceAmount(SignedAmountData value) {
         this.merchantBalanceAmount = value;
     }
 
     /**
-     * Amount with an indicator whether it's a debit or credit amount.
+     * Net amount debited from or credited to the merchant for this dispute so far. Updated separately from the dispute status, so it can lag or differ from the outcome.
      */
     public DisputeCase withMerchantBalanceAmount(SignedAmountData value) {
         this.merchantBalanceAmount = value;

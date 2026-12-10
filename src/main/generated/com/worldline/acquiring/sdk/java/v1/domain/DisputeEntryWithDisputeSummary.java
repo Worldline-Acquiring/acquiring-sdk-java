@@ -131,7 +131,7 @@ public class DisputeEntryWithDisputeSummary extends DisputeEntry {
      *       <li>{@code Iss-PArb} (Issuer Pre-Arbitration (full/partial))</li>
      *       <li>{@code Iss-PComp} (Issuer Pre-Compliance)</li>
      *       <li>{@code Iss-Arb} (Issuer Arbitration)</li>
-     *       <li>'Iss-Comp' (Issuer Compliance)</li>
+     *       <li>{@code Iss-Comp} (Issuer Compliance)</li>
      *       <li>{@code Acq-PArb} (Acquirer Pre-Arbitration (full/partial))</li>
      *       <li>{@code Acq-PComp} (Acquirer Pre-Compliance)</li>
      *       <li>{@code Acq-Arb} (Acquirer Arbitration)</li>
@@ -155,7 +155,7 @@ public class DisputeEntryWithDisputeSummary extends DisputeEntry {
      *   <li>For EVIDENCE entryCategory:
      *     <ul>
      *       <li>{@code Acq-EvidenceReq} (Acquirer request evidence from Merchant)</li>
-     *       <li>{@code Acq-EvidenceRej} (Acquirer reject the evidence submitted by the Merchant)</li>
+     *       <li>{@code Acq-EvidenceRej} (Acquirer reject the evidence submitted by the Merchant - reserved for future use)</li>
      *       <li>{@code Mch-Evidence} (Merchant submitted evidence)</li>
      *       <li>{@code Mch-Accept} (Merchant accepted liability)</li>
      *     </ul>
@@ -206,8 +206,13 @@ public class DisputeEntryWithDisputeSummary extends DisputeEntry {
 
     /**
      * The date when a response to the dispute is due.
-     * This field is typically relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUESTED&quot;, to indicate the deadline to respond
+     * This field is only relevant when the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, to indicate the deadline to respond
      * to the dispute.
+     * <p>
+     * You can still respond after this date as long as the {@code disputeStatus} is &quot;EVIDENCE_REQUEST&quot;, but the acquirer
+     * might not take your response into account. After this date, the acquirer continues without waiting for your
+     * response: it either accepts the dispute ({@code disputeStatus} &quot;UNSUCCESSFUL_DEFENSE&quot;, category {@code LOST}) or continues
+     * the dispute ({@code disputeStatus} &quot;REVIEW_BY_ISSUER&quot;, category {@code IN_PROGRESS}).
      */
     @Override
     public DisputeEntryWithDisputeSummary withResponseDueDate(LocalDate value) {
@@ -252,7 +257,9 @@ public class DisputeEntryWithDisputeSummary extends DisputeEntry {
     }
 
     /**
-     * The unique identifier of the user that triggered the dispute entry, if applicable.
+     * The user that created the dispute entry.
+     * For entries that the acquirer forwarded to you, this is {@code sys_acq}. For entries created through the API,
+     * this is the user ID that belongs to the authenticated API client.
      */
     @Override
     public DisputeEntryWithDisputeSummary withUserId(String value) {
