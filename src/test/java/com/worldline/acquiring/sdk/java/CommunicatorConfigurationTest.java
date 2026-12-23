@@ -18,6 +18,11 @@ import com.worldline.acquiring.sdk.java.authentication.AuthorizationType;
 
 class CommunicatorConfigurationTest {
 
+    @Test
+    void testDefaultHttpsProtocols() {
+        assertEquals(new HashSet<>(Arrays.asList("TLSv1.2", "TLSv1.3")), CommunicatorConfiguration.DEFAULT_HTTPS_PROTOCOLS);
+    }
+
     @Nested
     class ConstructFromProperties {
 

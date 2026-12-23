@@ -38,15 +38,14 @@ public final class BodyObfuscator {
         Iterator<String> iterator = propertyNames.iterator();
 
         /*
-         * Regex to create: (["'])(X|Y|Z)\1\s*:\s*(?:(["'])(.*?)(?<!\\)\3|([^"'\s\[\{][\S&&[^,]]*))
+         * Regex to create: (["'])(X|Y|Z)\1\s*:\s*(?:(["'])((?:\\.|(?!\3)[^\\])*+)\3|([^"'\s\[\{][^\s,\]\}]*))
          * Groups:
          * 1: opening " or ' for the property name
          * 2: property name
          * 3: opening " or ' for the value
          * 4: quoted value
          * 5: non-quoted-value
-         * The negative lookbehind is to allow escaped quotes to be part of the value.
-         * What this does not allow currently is having values end with a \ (which would be escaped to \\).
+         * The \\. alternative is to allow escaped characters, including quotes and backslashes, to be part of the value.
          */
         StringBuilder regex = new StringBuilder();
         regex.append("([\"'])(");
@@ -54,7 +53,7 @@ public final class BodyObfuscator {
         while (iterator.hasNext()) {
             regex.append('|').append(Pattern.quote(iterator.next()));
         }
-        regex.append(")\\1\\s*:\\s*(?:([\"'])(.*?)(?<!\\\\)\\3|([^\"'\\s\\[\\{][\\S&&[^,]]*))");
+        regex.append(")\\1\\s*:\\s*(?:([\"'])((?:\\\\.|(?!\\3)[^\\\\])*+)\\3|([^\"'\\s\\[\\{][^\\s,\\]\\}]*))");
 
         // not case insensitive
         final int flags = Pattern.DOTALL;
@@ -86,13 +85,17 @@ public final class BodyObfuscator {
             String value = matcher.group(4);
             int valueStart = matcher.start(4);
             int valueEnd = matcher.end(4);
-            if (value == null) {
+            boolean quoted = value != null;
+            if (!quoted) {
                 value = matcher.group(5);
                 valueStart = matcher.start(5);
                 valueEnd = matcher.end(5);
             }
 
-            String obfuscatedValue = obfuscateValue(propertyName, value);
+            String obfuscatedValue = !quoted && "null".equals(value) ? value : obfuscateValue(propertyName, value);
+            if (!quoted && !obfuscatedValue.equals(value)) {
+                obfuscatedValue = "\"" + obfuscatedValue + "\"";
+            }
 
             sb.append(body, index, valueStart);
             sb.append(obfuscatedValue);
@@ -141,12 +144,27 @@ public final class BodyObfuscator {
                 .obfuscateAllButLast(4, "cardNumber")
                 .obfuscateAll("cardSecurityCode")
                 .obfuscateAll("city")
+                .obfuscateAll("countrySubdivisionCode")
                 .obfuscateAllButFirst(4, "cryptogram")
+                .obfuscateAll("customerServiceEmail")
+                .obfuscateAll("customerServicePhoneNumber")
+                .obfuscateWithFixedLength(8, "encryptedPinBlock")
                 .obfuscateAllButLast(4, "expiryDate")
+                .obfuscateWithFixedLength(8, "keySerialNumber")
+                .obfuscateAll("latitude")
+                .obfuscateAll("longitude")
+                .obfuscateAll("merchantCity")
+                .obfuscateAll("merchantName")
                 .obfuscateAll("name")
                 .obfuscateAllButFirst(6, "paymentAccountReference")
                 .obfuscateAll("postalCode")
-                .obfuscateAll("stateCode");
+                .obfuscateWithFixedLength(8, "randomValue")
+                .obfuscateAll("retailerName")
+                .obfuscateAll("stateCode")
+                .obfuscateAll("taxId")
+                .obfuscateWithFixedLength(8, "track2Data")
+                .obfuscateAll("value")
+                .obfuscateWithFixedLength(8, "zonePinKeyId");
     }
 
     /**

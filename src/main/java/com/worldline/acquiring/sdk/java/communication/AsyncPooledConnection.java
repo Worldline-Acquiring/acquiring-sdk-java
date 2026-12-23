@@ -1,0 +1,22 @@
+package com.worldline.acquiring.sdk.java.communication;
+
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Represents a pooled asynchronous connection to the Worldline Acquiring platform server in the sense that one can manage the underlying pool.
+ */
+public interface AsyncPooledConnection extends AsyncConnection {
+
+    /**
+     * Closes all HTTP connections that have been idle for the specified time.
+     * This should also include all expired HTTP connections.
+     *
+     * @see #closeExpiredConnections()
+     */
+    void closeIdleConnections(long idleTime, TimeUnit timeUnit);
+
+    /**
+     * Closes all expired HTTP connections.
+     */
+    void closeExpiredConnections();
+}

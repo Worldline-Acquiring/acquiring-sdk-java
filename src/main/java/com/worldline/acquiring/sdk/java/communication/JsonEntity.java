@@ -2,8 +2,8 @@ package com.worldline.acquiring.sdk.java.communication;
 
 import java.nio.charset.Charset;
 
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.StringEntity;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.io.entity.StringEntity;
 
 /**
  * A sub class of {@link StringEntity} that keeps its original string.

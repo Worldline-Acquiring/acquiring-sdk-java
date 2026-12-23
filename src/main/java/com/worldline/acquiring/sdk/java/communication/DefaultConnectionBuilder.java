@@ -2,8 +2,8 @@ package com.worldline.acquiring.sdk.java.communication;
 
 import java.util.Set;
 
-import org.apache.http.NoHttpResponseException;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.SSLContext;
 
 import com.worldline.acquiring.sdk.java.CommunicatorConfiguration;
 import com.worldline.acquiring.sdk.java.ProxyConfiguration;
@@ -18,15 +18,17 @@ public class DefaultConnectionBuilder {
     int maxConnections;
     boolean connectionReuse;
     ProxyConfiguration proxyConfiguration;
-    SSLConnectionSocketFactory sslConnectionSocketFactory;
+    SSLContext sslContext;
+    Set<String> httpsProtocols;
+    HostnameVerifier hostnameVerifier;
 
     public DefaultConnectionBuilder(int connectTimeout, int socketTimeout) {
         this.connectTimeout = connectTimeout;
         this.socketTimeout = socketTimeout;
 
         maxConnections = CommunicatorConfiguration.DEFAULT_MAX_CONNECTIONS;
-        sslConnectionSocketFactory = DefaultConnection.createSSLConnectionSocketFactory(CommunicatorConfiguration.DEFAULT_HTTPS_PROTOCOLS);
         connectionReuse = true;
+        httpsProtocols = CommunicatorConfiguration.DEFAULT_HTTPS_PROTOCOLS;
     }
 
     /**
@@ -41,7 +43,7 @@ public class DefaultConnectionBuilder {
      * Sets whether or not connections should be reused. Defaults to on ({@code true}).
      * <p>
      * This method can be used to turn off connection reuse. This may be necessary in case (proxy) servers do not
-     * handle reused connections well. This may lead to instances of {@link NoHttpResponseException} to be thrown.
+     * handle reused connections well. This may lead to instances of {@link CommunicationException} to be thrown.
      */
     public DefaultConnectionBuilder withConnectionReuse(boolean connectionReuse) {
         this.connectionReuse = connectionReuse;
@@ -58,23 +60,28 @@ public class DefaultConnectionBuilder {
 
     /**
      * Sets the HTTPS protocols to support. Defaults to {@link CommunicatorConfiguration#DEFAULT_HTTPS_PROTOCOLS}.
-     * <p>
-     * This method is mutually exclusive with {@link #withSslConnectionSocketFactory(SSLConnectionSocketFactory)}.
+     * A {@code null} or empty set also means the default protocols.
      */
     public DefaultConnectionBuilder withHttpsProtocols(Set<String> httpsProtocols) {
-        return withSslConnectionSocketFactory(DefaultConnection.createSSLConnectionSocketFactory(httpsProtocols));
+        this.httpsProtocols = httpsProtocols;
+        return this;
     }
 
     /**
-     * Sets a custom SSL connection socket factory to use.
+     * Sets the SSL context to use for HTTPS connections. Defaults to the default SSL context of the JVM.
      * <p>
-     * This method can be used to provide a fully customizable SSL connection socket factory,
-     * in case the SSL connection socket factory that is created by default cannot be used due to SSL issues.
-     * <p>
-     * This method is mutually exclusive with {@link #withHttpsProtocols(Set)}.
+     * This method can be used to provide a customized SSL context, for instance one with its own trust store or key store.
      */
-    public DefaultConnectionBuilder withSslConnectionSocketFactory(SSLConnectionSocketFactory sslConnectionSocketFactory) {
-        this.sslConnectionSocketFactory = sslConnectionSocketFactory;
+    public DefaultConnectionBuilder withSslContext(SSLContext sslContext) {
+        this.sslContext = sslContext;
+        return this;
+    }
+
+    /**
+     * Sets the host name verifier to use for HTTPS connections. Defaults to a strict verifier that follows the rules for host names in certificates.
+     */
+    public DefaultConnectionBuilder withHostnameVerifier(HostnameVerifier hostnameVerifier) {
+        this.hostnameVerifier = hostnameVerifier;
         return this;
     }
 

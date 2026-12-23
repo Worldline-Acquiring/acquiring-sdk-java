@@ -2,6 +2,7 @@ package com.worldline.acquiring.sdk.java.authentication;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -10,7 +11,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.UnaryOperator;
 
-import org.apache.http.HttpStatus;
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.SSLContext;
+
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.message.BasicNameValuePair;
+import org.apache.hc.core5.net.WWWFormCodec;
 
 import com.worldline.acquiring.sdk.java.CommunicatorConfiguration;
 import com.worldline.acquiring.sdk.java.ProxyConfiguration;
@@ -38,11 +44,15 @@ public class OAuth2Authenticator implements Authenticator {
     private final int socketTimeout;
     private final ProxyConfiguration proxyConfiguration;
     private final Set<String> httpsProtocols;
+    private final SSLContext sslContext;
+    private final HostnameVerifier hostnameVerifier;
     private final UnaryOperator<String> pathToScopesMapper;
     private ConcurrentMap<String, OAuth2AccessToken> accessTokens = new ConcurrentHashMap<>();
 
     /**
      * Constructs a new OAuth2Authenticator instance using the provided CommunicatorConfiguration.
+     * The request of the access token uses the default SSL context and host name verifier. To use your own, as you may do for the connection
+     * that sends the other requests, use {@link #OAuth2Authenticator(CommunicatorConfiguration, SSLContext, HostnameVerifier)}.
      *
      * @param communicatorConfiguration The configuration object containing the OAuth2 client id, client secret and token URI,
      *                                  connect timeout, and socket timeout. None of these can be {@code null} or empty, and
@@ -51,6 +61,24 @@ public class OAuth2Authenticator implements Authenticator {
      *                                  is {@code null} or empty, or if the connect timeout or socket timeout is non-positive.
      */
     public OAuth2Authenticator(CommunicatorConfiguration communicatorConfiguration) {
+        this(communicatorConfiguration, null, null);
+    }
+
+    /**
+     * Constructs a new OAuth2Authenticator instance using the provided CommunicatorConfiguration, with its own TLS settings for the request of
+     * the access token. This request does not use the connection of the communicator, so the settings of that connection do not apply to it.
+     *
+     * @param communicatorConfiguration The configuration object containing the OAuth2 client id, client secret and token URI,
+     *                                  connect timeout, and socket timeout. None of these can be {@code null} or empty, and
+     *                                  the timeout values must be positive.
+     * @param sslContext                The SSL context for the request of the access token, for instance one with its own trust store.
+     *                                  If it is {@code null}, the default SSL context of the JVM is used.
+     * @param hostnameVerifier          The host name verifier for the request of the access token.
+     *                                  If it is {@code null}, a strict verifier that follows the rules for host names in certificates is used.
+     * @throws IllegalArgumentException If the OAuth2 client id, client secret or token URI from the communicator configuration
+     *                                  is {@code null} or empty, or if the connect timeout or socket timeout is non-positive.
+     */
+    public OAuth2Authenticator(CommunicatorConfiguration communicatorConfiguration, SSLContext sslContext, HostnameVerifier hostnameVerifier) {
         if (communicatorConfiguration.getOAuth2ClientId() == null || communicatorConfiguration.getOAuth2ClientId().trim().isEmpty()) {
             throw new IllegalArgumentException("clientId is required");
         }
@@ -73,6 +101,8 @@ public class OAuth2Authenticator implements Authenticator {
         this.socketTimeout = communicatorConfiguration.getSocketTimeout();
         this.proxyConfiguration = communicatorConfiguration.getProxyConfiguration();
         this.httpsProtocols = communicatorConfiguration.getHttpsProtocols();
+        this.sslContext = sslContext;
+        this.hostnameVerifier = hostnameVerifier;
 
         String oauth2Scopes = communicatorConfiguration.getOAuth2Scopes();
         pathToScopesMapper = oauth2Scopes == null || oauth2Scopes.isEmpty()
@@ -106,18 +136,27 @@ public class OAuth2Authenticator implements Authenticator {
         List<RequestHeader> requestHeaders = Collections.singletonList(new RequestHeader(CONTENT_TYPE_KEY, CONTENT_TYPE_VALUE));
         String requestBody = getAccessTokenRequestBody(clientId, clientSecret, scopes);
 
-        try (Connection connection = new DefaultConnectionBuilder(connectTimeout, socketTimeout)
+        DefaultConnectionBuilder connectionBuilder = new DefaultConnectionBuilder(connectTimeout, socketTimeout)
                 .withMaxConnections(MAX_CONNECTIONS)
                 .withProxyConfiguration(proxyConfiguration)
                 .withHttpsProtocols(httpsProtocols)
-                .build()) {
+                .withSslContext(sslContext);
+        if (hostnameVerifier != null) {
+            connectionBuilder.withHostnameVerifier(hostnameVerifier);
+        }
+
+        try (Connection connection = connectionBuilder.build()) {
 
             return connection.post(oauth2TokenUri, requestHeaders, requestBody, getAccessTokenResponseHandler());
         }
     }
 
     private String getAccessTokenRequestBody(String clientId, String clientSecret, String scopes) {
-        return String.format("grant_type=client_credentials&client_id=%s&client_secret=%s&scope=%s", clientId, clientSecret, scopes);
+        return WWWFormCodec.format(Arrays.asList(
+                new BasicNameValuePair("grant_type", "client_credentials"),
+                new BasicNameValuePair("client_id", clientId),
+                new BasicNameValuePair("client_secret", clientSecret),
+                new BasicNameValuePair("scope", scopes)), StandardCharsets.UTF_8);
     }
 
     private ResponseHandler<OAuth2AccessToken> getAccessTokenResponseHandler() {
@@ -155,6 +194,10 @@ public class OAuth2Authenticator implements Authenticator {
         TokenType(String pathMatch, String scopes) {
             this.path = pathMatch;
             this.scopes = scopes;
+        }
+
+        String getScopes() {
+            return scopes;
         }
 
         static TokenType of(String fullPath) {

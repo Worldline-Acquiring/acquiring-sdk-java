@@ -22,7 +22,7 @@ public class CommunicatorConfiguration {
     public static final int DEFAULT_MAX_CONNECTIONS = 10;
 
     /** The default HTTPS protocols. */
-    public static final Set<String> DEFAULT_HTTPS_PROTOCOLS = Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList("TLSv1.1", "TLSv1.2")));
+    public static final Set<String> DEFAULT_HTTPS_PROTOCOLS = Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList("TLSv1.2", "TLSv1.3")));
 
     private static final Pattern COMMA_SEPARATOR_PATTERN = Pattern.compile("\\s*,\\s*");
 

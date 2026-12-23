@@ -41,8 +41,8 @@ final class ValueObfuscator implements ObfuscationRule {
         if (keepStartCount == 0 && keepEndCount == 0) {
             return repeatMask(value.length());
         }
-        if (value.length() < keepStartCount + keepEndCount) {
-            return value;
+        if (value.length() <= keepStartCount + keepEndCount) {
+            return repeatMask(value.length());
         }
         char[] chars = value.toCharArray();
         Arrays.fill(chars, keepStartCount, value.length() - keepEndCount, maskCharacter);

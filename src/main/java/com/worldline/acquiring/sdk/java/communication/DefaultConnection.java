@@ -1,112 +1,81 @@
 package com.worldline.acquiring.sdk.java.communication;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.ProxySelector;
 import java.net.URI;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.SSLContext;
 
-import org.apache.http.Header;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpEntityEnclosingRequest;
-import org.apache.http.HttpException;
-import org.apache.http.HttpHeaders;
-import org.apache.http.HttpHost;
-import org.apache.http.HttpRequest;
-import org.apache.http.HttpRequestInterceptor;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpResponseInterceptor;
-import org.apache.http.RequestLine;
-import org.apache.http.auth.AUTH;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.Credentials;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.CredentialsProvider;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpDelete;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.client.methods.HttpPut;
-import org.apache.http.client.methods.HttpRequestBase;
-import org.apache.http.client.methods.HttpUriRequest;
-import org.apache.http.config.Registry;
-import org.apache.http.config.RegistryBuilder;
-import org.apache.http.conn.HttpClientConnectionManager;
-import org.apache.http.conn.routing.HttpRoutePlanner;
-import org.apache.http.conn.socket.ConnectionSocketFactory;
-import org.apache.http.conn.socket.PlainConnectionSocketFactory;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.entity.BufferedHttpEntity;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.mime.HttpMultipartMode;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.entity.mime.content.ContentBody;
-import org.apache.http.entity.mime.content.InputStreamBody;
-import org.apache.http.impl.NoConnectionReuseStrategy;
-import org.apache.http.impl.auth.BasicScheme;
-import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.client.SystemDefaultCredentialsProvider;
-import org.apache.http.impl.conn.DefaultProxyRoutePlanner;
-import org.apache.http.impl.conn.DefaultSchemePortResolver;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
-import org.apache.http.impl.conn.SystemDefaultRoutePlanner;
-import org.apache.http.impl.io.EmptyInputStream;
-import org.apache.http.message.BasicHeader;
-import org.apache.http.protocol.BasicHttpContext;
-import org.apache.http.protocol.HttpContext;
-import org.apache.http.ssl.SSLContexts;
+import org.apache.hc.client5.http.auth.AuthCache;
+import org.apache.hc.client5.http.classic.methods.HttpDelete;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.classic.methods.HttpPut;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.core5.http.ClassicHttpRequest;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ConnectionReuseStrategy;
+import org.apache.hc.core5.http.EntityDetails;
+import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpException;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpRequest;
+import org.apache.hc.core5.http.HttpRequestInterceptor;
+import org.apache.hc.core5.http.HttpResponse;
+import org.apache.hc.core5.http.HttpResponseInterceptor;
+import org.apache.hc.core5.http.io.entity.BufferedHttpEntity;
+import org.apache.hc.core5.http.message.BasicHeader;
+import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.util.TimeValue;
 
 import com.worldline.acquiring.sdk.java.CommunicatorConfiguration;
 import com.worldline.acquiring.sdk.java.ProxyConfiguration;
-import com.worldline.acquiring.sdk.java.domain.UploadableFile;
 import com.worldline.acquiring.sdk.java.logging.BodyObfuscator;
 import com.worldline.acquiring.sdk.java.logging.CommunicatorLogger;
 import com.worldline.acquiring.sdk.java.logging.HeaderObfuscator;
-import com.worldline.acquiring.sdk.java.logging.LogMessageBuilder;
-import com.worldline.acquiring.sdk.java.logging.RequestLogMessageBuilder;
-import com.worldline.acquiring.sdk.java.logging.ResponseLogMessageBuilder;
 
 /**
- * {@link Connection} implementation based on {@link HttpClient}.
+ * Default implementation of the {@link Connection} interface.
+ * <p>
+ * Instances of this class are thread safe, and can be used to send requests from multiple threads at the same time.
+ * Instances should be closed when they are no longer needed. Connections are pooled and, unless connection reuse is turned off, reused.
+ * <p>
+ * Use {@link DefaultConnectionBuilder} to create instances with other settings than the defaults.
  */
-public class DefaultConnection implements PooledConnection {
+public final class DefaultConnection implements PooledConnection {
 
     private static final Charset CHARSET = StandardCharsets.UTF_8;
 
     private static final String REQUEST_ID_ATTRIBUTE = DefaultConnection.class.getName() + ".requestId";
-    private static final String START_TIMME_ATTRIBUTE = DefaultConnection.class.getName() + ".startTme";
+    private static final String START_TIME_ATTRIBUTE = DefaultConnection.class.getName() + ".startTime";
 
     // CloseableHttpClient is marked to be thread safe
-    protected final CloseableHttpClient httpClient;
+    private final CloseableHttpClient httpClient;
 
     // PoolingHttpClientConnectionManager, the implementation used, is marked to be thread safe
-    private final HttpClientConnectionManager connectionManager;
+    private final PoolingHttpClientConnectionManager connectionManager;
 
-    // RequestConfig is marked to be immutable
-    protected final RequestConfig requestConfig;
+    // BasicAuthCache is thread safe; it is null if there is no proxy with credentials
+    private final AuthCache proxyAuthCache;
 
-    private final AtomicReference<BodyObfuscator> bodyObfuscator = new AtomicReference<>(BodyObfuscator.defaultObfuscator());
-    private final AtomicReference<HeaderObfuscator> headerObfuscator = new AtomicReference<>(HeaderObfuscator.defaultObfuscator());
-
-    private final AtomicReference<CommunicatorLogger> communicatorLogger = new AtomicReference<>();
+    private final ConnectionLogging logging = new ConnectionLogging();
 
     /**
      * Creates a new connection with the given timeouts, the default number of maximum connections, no proxy and the default HTTPS protocols.
@@ -121,111 +90,66 @@ public class DefaultConnection implements PooledConnection {
                 CommunicatorConfiguration.DEFAULT_MAX_CONNECTIONS,
                 true,
                 null,
-                createSSLConnectionSocketFactory(CommunicatorConfiguration.DEFAULT_HTTPS_PROTOCOLS)
+                null,
+                CommunicatorConfiguration.DEFAULT_HTTPS_PROTOCOLS,
+                null
         );
     }
 
-    protected DefaultConnection(DefaultConnectionBuilder builder) {
+    DefaultConnection(DefaultConnectionBuilder builder) {
         this(
                 builder.connectTimeout,
                 builder.socketTimeout,
                 builder.maxConnections,
                 builder.connectionReuse,
                 builder.proxyConfiguration,
-                builder.sslConnectionSocketFactory
+                builder.sslContext,
+                builder.httpsProtocols,
+                builder.hostnameVerifier
         );
     }
 
     private DefaultConnection(int connectTimeout, int socketTimeout, int maxConnections, boolean connectionReuse,
-            ProxyConfiguration proxyConfiguration, SSLConnectionSocketFactory sslConnectionSocketFactory) {
+            ProxyConfiguration proxyConfiguration, SSLContext sslContext, Set<String> httpsProtocols, HostnameVerifier hostnameVerifier) {
 
-        if (sslConnectionSocketFactory == null) {
-            throw new IllegalArgumentException("sslConnectionSocketFactory is required");
-        }
-        requestConfig = createRequestConfig(connectTimeout, socketTimeout);
-        connectionManager = createHttpClientConnectionManager(maxConnections, sslConnectionSocketFactory);
+        connectionManager = createConnectionManager(connectTimeout, socketTimeout, maxConnections, sslContext, httpsProtocols, hostnameVerifier);
+        proxyAuthCache = ClientSettings.createProxyAuthCache(proxyConfiguration);
         httpClient = createHttpClient(proxyConfiguration, connectionReuse);
     }
 
-    static SSLConnectionSocketFactory createSSLConnectionSocketFactory(Set<String> httpsProtocols) {
-        SSLContext sslContext = SSLContexts.createDefault();
-        HostnameVerifier hostnameVerifier = SSLConnectionSocketFactory.getDefaultHostnameVerifier();
+    private static PoolingHttpClientConnectionManager createConnectionManager(int connectTimeout, int socketTimeout, int maxConnections,
+            SSLContext sslContext, Set<String> httpsProtocols, HostnameVerifier hostnameVerifier) {
 
-        Set<String> supportedProtocols = httpsProtocols != null && !httpsProtocols.isEmpty() ? httpsProtocols : CommunicatorConfiguration.DEFAULT_HTTPS_PROTOCOLS;
-
-        return new SSLConnectionSocketFactory(sslContext, supportedProtocols.toArray(new String[0]), null, hostnameVerifier);
-    }
-
-    private static RequestConfig createRequestConfig(int connectTimeout, int socketTimeout) {
-        return RequestConfig.custom()
-                .setSocketTimeout(socketTimeout)
-                .setConnectTimeout(connectTimeout)
+        return PoolingHttpClientConnectionManagerBuilder.create()
+                .setTlsSocketStrategy(ClientSettings.createTlsStrategyBuilder(sslContext, httpsProtocols, hostnameVerifier).buildClassic())
+                .setMaxConnPerRoute(maxConnections)
+                .setMaxConnTotal(maxConnections + 20)
+                .setDefaultConnectionConfig(ClientSettings.createConnectionConfig(connectTimeout, socketTimeout))
                 .build();
-    }
-
-    private static HttpClientConnectionManager createHttpClientConnectionManager(int maxConnections, SSLConnectionSocketFactory sslConnectionSocketFactory) {
-        Registry<ConnectionSocketFactory> socketFactoryRegistry = RegistryBuilder.<ConnectionSocketFactory>create()
-                .register("http", PlainConnectionSocketFactory.getSocketFactory())
-                .register("https", sslConnectionSocketFactory)
-                .build();
-
-        PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager(socketFactoryRegistry);
-        connectionManager.setDefaultMaxPerRoute(maxConnections);
-        connectionManager.setMaxTotal(maxConnections + 20);
-        return connectionManager;
     }
 
     private CloseableHttpClient createHttpClient(ProxyConfiguration proxyConfiguration, boolean connectionReuse) {
 
+        // automatic retries are turned off, so a request is never repeated without the caller knowing
         HttpClientBuilder builder = HttpClients.custom()
-                .setConnectionManager(connectionManager);
-
-        HttpRoutePlanner routePlanner;
-        CredentialsProvider credentialsProvider;
-
-        if (proxyConfiguration != null) {
-            HttpHost proxy = new HttpHost(proxyConfiguration.getHost(), proxyConfiguration.getPort(), proxyConfiguration.getScheme());
-            routePlanner = new DefaultProxyRoutePlanner(proxy, DefaultSchemePortResolver.INSTANCE);
-            credentialsProvider = new BasicCredentialsProvider();
-
-            if (proxyConfiguration.getUsername() != null) {
-                AuthScope authscope = new AuthScope(proxyConfiguration.getHost(), proxyConfiguration.getPort());
-                Credentials credentials = new UsernamePasswordCredentials(proxyConfiguration.getUsername(), proxyConfiguration.getPassword());
-
-                credentialsProvider.setCredentials(authscope, credentials);
-
-                // enable preemptive authentication
-                HttpRequestInterceptor proxyAuthenticationInterceptor = (request, context) -> {
-                    Header header = request.getFirstHeader(AUTH.PROXY_AUTH_RESP);
-                    if (header == null) {
-                        header = new BasicScheme((Charset) null).authenticate(credentials, request, context);
-                        if (!AUTH.PROXY_AUTH_RESP.equals(header.getName())) {
-                            header = new BasicHeader(AUTH.PROXY_AUTH_RESP, header.getValue());
-                        }
-                        request.setHeader(header);
-                    }
-                };
-                builder = builder.addInterceptorLast(proxyAuthenticationInterceptor);
-            }
-
-        } else {
-            // add support for system properties
-            routePlanner = new SystemDefaultRoutePlanner(DefaultSchemePortResolver.INSTANCE, ProxySelector.getDefault());
-            credentialsProvider = new SystemDefaultCredentialsProvider();
-        }
+                .setConnectionManager(connectionManager)
+                .setDefaultRequestConfig(ClientSettings.createRequestConfig())
+                .setRedirectStrategy(new ClientSettings.SafeMethodsRedirectStrategy())
+                .disableAutomaticRetries();
 
         // add logging - last for requests, first for responses
         LoggingInterceptor loggingInterceptor = new LoggingInterceptor();
-        builder = builder.addInterceptorLast((HttpRequestInterceptor) loggingInterceptor);
-        builder = builder.addInterceptorFirst((HttpResponseInterceptor) loggingInterceptor);
+        builder = builder.addRequestInterceptorLast(loggingInterceptor);
+        builder = builder.addResponseInterceptorFirst(loggingInterceptor);
 
         if (!connectionReuse) {
-            builder = builder.setConnectionReuseStrategy(NoConnectionReuseStrategy.INSTANCE);
+            ConnectionReuseStrategy noConnectionReuse = (request, response, context) -> false;
+            builder = builder.setConnectionReuseStrategy(noConnectionReuse);
         }
 
         return builder
-                .setRoutePlanner(routePlanner)
-                .setDefaultCredentialsProvider(credentialsProvider)
+                .setRoutePlanner(ClientSettings.createRoutePlanner(proxyConfiguration))
+                .setDefaultCredentialsProvider(ClientSettings.createCredentialsProvider(proxyConfiguration))
                 .build();
     }
 
@@ -237,7 +161,6 @@ public class DefaultConnection implements PooledConnection {
     @Override
     public <R> R get(URI uri, List<RequestHeader> requestHeaders, ResponseHandler<R> responseHandler) {
         HttpGet httpGet = new HttpGet(uri);
-        httpGet.setConfig(requestConfig);
         addHeaders(httpGet, requestHeaders);
         return executeRequest(httpGet, responseHandler);
     }
@@ -245,7 +168,6 @@ public class DefaultConnection implements PooledConnection {
     @Override
     public <R> R delete(URI uri, List<RequestHeader> requestHeaders, ResponseHandler<R> responseHandler) {
         HttpDelete httpDelete = new HttpDelete(uri);
-        httpDelete.setConfig(requestConfig);
         addHeaders(httpDelete, requestHeaders);
         return executeRequest(httpDelete, responseHandler);
     }
@@ -264,7 +186,6 @@ public class DefaultConnection implements PooledConnection {
 
     private <R> R post(URI uri, List<RequestHeader> requestHeaders, HttpEntity requestEntity, ResponseHandler<R> responseHandler) {
         HttpPost httpPost = new HttpPost(uri);
-        httpPost.setConfig(requestConfig);
         addHeaders(httpPost, requestHeaders);
         if (requestEntity != null) {
             httpPost.setEntity(requestEntity);
@@ -286,7 +207,6 @@ public class DefaultConnection implements PooledConnection {
 
     private <R> R put(URI uri, List<RequestHeader> requestHeaders, HttpEntity requestEntity, ResponseHandler<R> responseHandler) {
         HttpPut httpPut = new HttpPut(uri);
-        httpPut.setConfig(requestConfig);
         addHeaders(httpPut, requestHeaders);
         if (requestEntity != null) {
             httpPut.setEntity(requestEntity);
@@ -303,22 +223,26 @@ public class DefaultConnection implements PooledConnection {
     }
 
     @SuppressWarnings("resource")
-    protected <R> R executeRequest(HttpUriRequest request, ResponseHandler<R> responseHandler) {
+    private <R> R executeRequest(ClassicHttpRequest request, ResponseHandler<R> responseHandler) {
         String requestId = UUID.randomUUID().toString();
         long startTime = System.currentTimeMillis();
 
-        HttpContext context = new BasicHttpContext();
+        HttpClientContext context = HttpClientContext.create();
         context.setAttribute(REQUEST_ID_ATTRIBUTE, requestId);
-        context.setAttribute(START_TIMME_ATTRIBUTE, startTime);
+        context.setAttribute(START_TIME_ATTRIBUTE, startTime);
+        if (proxyAuthCache != null) {
+            context.setAuthCache(proxyAuthCache);
+        }
 
         boolean logRuntimeExceptions = true;
 
         try {
-            CloseableHttpResponse httpResponse = httpClient.execute(request, context);
-            HttpEntity entity = httpResponse.getEntity();
+            ClassicHttpResponse httpResponse = httpClient.executeOpen(null, request, context);
             InputStream bodyStream = EmptyInputStream.INSTANCE;
             try {
-                int statusCode = httpResponse.getStatusLine().getStatusCode();
+                HttpEntity entity = httpResponse.getEntity();
+
+                int statusCode = httpResponse.getCode();
                 List<ResponseHeader> headers = getHeaders(httpResponse);
 
                 bodyStream = entity == null ? null : entity.getContent();
@@ -334,28 +258,33 @@ public class DefaultConnection implements PooledConnection {
             } finally {
                 /*
                  * Ensure that the content stream is closed so the connection can be reused.
-                 * Do not close the httpResponse because that will prevent the connection from being reused.
+                 * Closing the stream releases the connection back to the pool, after the rest of the body has been read.
+                 * Closing the response afterwards does nothing if that happened, and closes the connection if it did not.
                  * Note that the body stream will always be set; closing the EmptyInputStream instance will do nothing.
                  */
-                if (bodyStream != null) {
-                    bodyStream.close();
+                try {
+                    if (bodyStream != null) {
+                        bodyStream.close();
+                    }
+                } finally {
+                    httpResponse.close();
                 }
             }
         } catch (IOException e) {
-            logError(requestId, e, startTime, communicatorLogger.get());
+            ConnectionLogging.logError(logging.getLogger(), requestId, e, startTime);
             throw new CommunicationException(e);
         } catch (CommunicationException e) {
-            logError(requestId, e, startTime, communicatorLogger.get());
+            ConnectionLogging.logError(logging.getLogger(), requestId, e, startTime);
             throw e;
         } catch (RuntimeException e) {
             if (logRuntimeExceptions) {
-                logError(requestId, e, startTime, communicatorLogger.get());
+                ConnectionLogging.logError(logging.getLogger(), requestId, e, startTime);
             }
             throw e;
         }
     }
 
-    protected void addHeaders(HttpRequestBase httpRequestBase, List<RequestHeader> requestHeaders) {
+    private static void addHeaders(HttpUriRequestBase httpRequestBase, List<RequestHeader> requestHeaders) {
         if (requestHeaders != null) {
             for (RequestHeader requestHeader : requestHeaders) {
                 httpRequestBase.addHeader(new BasicHeader(requestHeader.getName(), requestHeader.getValue()));
@@ -363,8 +292,8 @@ public class DefaultConnection implements PooledConnection {
         }
     }
 
-    protected List<ResponseHeader> getHeaders(HttpResponse httpResponse) {
-        Header[] headers = httpResponse.getAllHeaders();
+    private static List<ResponseHeader> getHeaders(HttpResponse httpResponse) {
+        Header[] headers = httpResponse.getHeaders();
         List<ResponseHeader> result = new ArrayList<>(headers.length);
         for (Header header : headers) {
             result.add(new ResponseHeader(header.getName(), header.getValue()));
@@ -374,168 +303,131 @@ public class DefaultConnection implements PooledConnection {
 
     @Override
     public void closeIdleConnections(long idleTime, TimeUnit timeUnit) {
-        connectionManager.closeIdleConnections(idleTime, timeUnit);
+        connectionManager.closeIdle(TimeValue.of(idleTime, timeUnit));
     }
 
     @Override
     public void closeExpiredConnections() {
-        connectionManager.closeExpiredConnections();
+        connectionManager.closeExpired();
     }
 
     @Override
     public void setBodyObfuscator(BodyObfuscator bodyObfuscator) {
-        if (bodyObfuscator == null) {
-            throw new IllegalArgumentException("bodyObfuscator is required");
-        }
-        this.bodyObfuscator.set(bodyObfuscator);
+        logging.setBodyObfuscator(bodyObfuscator);
     }
 
     @Override
     public void setHeaderObfuscator(HeaderObfuscator headerObfuscator) {
-        if (headerObfuscator == null) {
-            throw new IllegalArgumentException("headerObfuscator is required");
-        }
-        this.headerObfuscator.set(headerObfuscator);
+        logging.setHeaderObfuscator(headerObfuscator);
     }
 
     @Override
     public void enableLogging(CommunicatorLogger communicatorLogger) {
-        if (communicatorLogger == null) {
-            throw new IllegalArgumentException("communicatorLogger is required");
-        }
-        this.communicatorLogger.set(communicatorLogger);
+        logging.enableLogging(communicatorLogger);
     }
 
     @Override
     public void disableLogging() {
-        this.communicatorLogger.set(null);
+        logging.disableLogging();
     }
 
-    // logging code
+    // logging code: the messages are written by ConnectionLogging, this only reads the request and the response of the HTTP client
 
     private void logRequest(HttpRequest request, String requestId, CommunicatorLogger logger) {
         try {
-            RequestLine requestLine = request.getRequestLine();
-            String method = requestLine.getMethod();
-            String uri = requestLine.getUri();
+            String method = request.getMethod();
+            String uri = request.getRequestUri();
+            List<RequestHeader> headers = new ArrayList<>();
+            for (Header header : request.getHeaders()) {
+                headers.add(new RequestHeader(header.getName(), header.getValue()));
+            }
 
-            RequestLogMessageBuilder logMessageBuilder = new RequestLogMessageBuilder(requestId, method, uri,
-                    bodyObfuscator.get(), headerObfuscator.get());
-            addHeaders(logMessageBuilder, request.getAllHeaders());
+            String contentType = null;
+            ConnectionLogging.LogBody body = ConnectionLogging.LogBody.none();
 
-            if (request instanceof HttpEntityEnclosingRequest) {
-                HttpEntityEnclosingRequest entityEnclosingRequest = (HttpEntityEnclosingRequest) request;
+            if (request instanceof ClassicHttpRequest && canHaveBody((ClassicHttpRequest) request)) {
+                ClassicHttpRequest classicRequest = (ClassicHttpRequest) request;
 
-                HttpEntity entity = entityEnclosingRequest.getEntity();
+                HttpEntity entity = classicRequest.getEntity();
 
-                String contentType = getContentType(entity, () -> request.getFirstHeader(HttpHeaders.CONTENT_TYPE));
-                boolean isBinaryContent = isBinaryContent(contentType);
+                contentType = getContentType(entity, () -> request.getFirstHeader(HttpHeaders.CONTENT_TYPE));
+                boolean isBinaryContent = ConnectionLogging.isBinaryContent(contentType);
 
                 if (entity != null && !entity.isRepeatable() && !isBinaryContent) {
                     entity = new BufferedHttpEntity(entity);
-                    entityEnclosingRequest.setEntity(entity);
+                    classicRequest.setEntity(entity);
                 }
 
-                setBody(logMessageBuilder, entity, contentType, isBinaryContent);
+                body = toLogBody(entity, isBinaryContent);
             }
 
-            logger.log(logMessageBuilder.getMessage());
+            logging.logRequest(logger, requestId, method, uri, headers, contentType, body);
 
         } catch (Exception e) {
-            logger.log(String.format("An error occurred trying to log request '%s'", requestId), e);
+            ConnectionLogging.logRequestFailure(logger, requestId, e);
         }
     }
 
     private void logResponse(HttpResponse response, String requestId, long startTime, CommunicatorLogger logger) {
-        long endTime = System.currentTimeMillis();
-        long duration = endTime - startTime;
-
         try {
-            int statusCode = response.getStatusLine().getStatusCode();
+            int statusCode = response.getCode();
+            List<ResponseHeader> headers = getHeaders(response);
 
-            ResponseLogMessageBuilder logMessageBuilder = new ResponseLogMessageBuilder(requestId, statusCode, duration,
-                    bodyObfuscator.get(), headerObfuscator.get());
-            addHeaders(logMessageBuilder, response.getAllHeaders());
-
-            HttpEntity entity = response.getEntity();
+            HttpEntity entity = response instanceof ClassicHttpResponse ? ((ClassicHttpResponse) response).getEntity() : null;
 
             String contentType = getContentType(entity, () -> response.getFirstHeader(HttpHeaders.CONTENT_TYPE));
-            boolean isBinaryContent = isBinaryContent(contentType);
+            boolean isBinaryContent = ConnectionLogging.isBinaryContent(contentType);
 
             if (entity != null && !entity.isRepeatable() && !isBinaryContent) {
                 entity = new BufferedHttpEntity(entity);
-                response.setEntity(entity);
+                ((ClassicHttpResponse) response).setEntity(entity);
             }
 
-            setBody(logMessageBuilder, entity, contentType, isBinaryContent);
-
-            logger.log(logMessageBuilder.getMessage());
+            logging.logResponse(logger, requestId, startTime, statusCode, headers, contentType, toLogBody(entity, isBinaryContent));
 
         } catch (Exception e) {
-            logger.log(String.format("An error occurred trying to log response '%s'", requestId), e);
+            ConnectionLogging.logResponseFailure(logger, requestId, e);
         }
     }
 
-    private static void addHeaders(LogMessageBuilder logMessageBuilder, Header[] headers) {
-        if (headers != null) {
-            for (Header header : headers) {
-                logMessageBuilder.addHeader(header.getName(), header.getValue());
-            }
-        }
+    private static boolean canHaveBody(ClassicHttpRequest request) {
+        // requests that have an entity, and the methods that are meant to have one even if it is empty
+        String method = request.getMethod();
+        return request.getEntity() != null || "POST".equals(method) || "PUT".equals(method) || "PATCH".equals(method);
     }
 
     private static String getContentType(HttpEntity entity, Supplier<Header> defaultHeaderSupplier) {
-        Header contentTypeHeader = entity != null ? entity.getContentType() : null;
-        if (contentTypeHeader == null) {
-            contentTypeHeader = defaultHeaderSupplier.get();
+        String contentType = entity != null ? entity.getContentType() : null;
+        if (contentType == null) {
+            Header contentTypeHeader = defaultHeaderSupplier.get();
+            contentType = contentTypeHeader != null ? contentTypeHeader.getValue() : null;
         }
 
-        return contentTypeHeader != null ? contentTypeHeader.getValue() : null;
+        return contentType;
     }
 
-    private static void setBody(LogMessageBuilder logMessageBuilder, HttpEntity entity, String contentType, boolean isBinaryContent) throws IOException {
+    private static ConnectionLogging.LogBody toLogBody(HttpEntity entity, boolean isBinaryContent) throws IOException {
         if (entity == null) {
-            logMessageBuilder.setBody("", contentType);
+            return ConnectionLogging.LogBody.empty();
 
         } else if (entity instanceof JsonEntity) {
-            String body = ((JsonEntity) entity).getString();
-            logMessageBuilder.setBody(body, contentType);
+            return ConnectionLogging.LogBody.text(((JsonEntity) entity).getString());
 
         } else if (isBinaryContent) {
-            logMessageBuilder.setBinaryContentBody(contentType);
+            return ConnectionLogging.LogBody.binary();
 
         } else {
             @SuppressWarnings("resource")
             InputStream body = entity.getContent();
-            logMessageBuilder.setBody(body, CHARSET, contentType);
-        }
-    }
-
-    private static boolean isBinaryContent(String contentType) {
-        return contentType != null
-                && !contentType.startsWith("text/")
-                && !contentType.contains("json")
-                && !contentType.contains("xml");
-    }
-
-    private static void logError(String requestId, Exception error, long startTime, CommunicatorLogger logger) {
-        if (logger != null) {
-            final String messageTemplate = "Error occurred for outgoing request (requestId='%s', %d ms)";
-
-            long endTime = System.currentTimeMillis();
-            long duration = endTime - startTime;
-
-            String message = String.format(messageTemplate, requestId, duration);
-
-            logger.log(message, error);
+            return ConnectionLogging.LogBody.stream(body);
         }
     }
 
     private final class LoggingInterceptor implements HttpRequestInterceptor, HttpResponseInterceptor {
 
         @Override
-        public void process(HttpRequest request, HttpContext context) throws HttpException, IOException {
-            CommunicatorLogger logger = communicatorLogger.get();
+        public void process(HttpRequest request, EntityDetails entity, HttpContext context) throws HttpException, IOException {
+            CommunicatorLogger logger = logging.getLogger();
             if (logger != null) {
                 String requestId = (String) context.getAttribute(REQUEST_ID_ATTRIBUTE);
                 if (requestId != null) {
@@ -546,11 +438,11 @@ public class DefaultConnection implements PooledConnection {
         }
 
         @Override
-        public void process(HttpResponse response, HttpContext context) throws HttpException, IOException {
-            CommunicatorLogger logger = communicatorLogger.get();
+        public void process(HttpResponse response, EntityDetails entity, HttpContext context) throws HttpException, IOException {
+            CommunicatorLogger logger = logging.getLogger();
             if (logger != null) {
                 String requestId = (String) context.getAttribute(REQUEST_ID_ATTRIBUTE);
-                Long startTime = (Long) context.getAttribute(START_TIMME_ATTRIBUTE);
+                Long startTime = (Long) context.getAttribute(START_TIME_ATTRIBUTE);
                 if (requestId != null && startTime != null) {
                     logResponse(response, requestId, startTime, logger);
                 }
@@ -559,131 +451,17 @@ public class DefaultConnection implements PooledConnection {
         }
     }
 
-    private static final class MultipartFormDataEntity implements HttpEntity {
+    private static final class EmptyInputStream extends ByteArrayInputStream {
 
-        private static final ContentType TEXT_PLAIN_UTF8 = ContentType.create("text/plain", CHARSET);
+        private static final EmptyInputStream INSTANCE = new EmptyInputStream();
 
-        private final HttpEntity delegate;
-        private final boolean isChunked;
-
-        private MultipartFormDataEntity(MultipartFormDataObject multipart) {
-            boolean hasNegativeContentLength = false;
-            MultipartEntityBuilder builder = MultipartEntityBuilder.create()
-                    .setBoundary(multipart.getBoundary())
-                    .setMode(HttpMultipartMode.RFC6532);
-            for (Map.Entry<String, String> entry : multipart.getValues().entrySet()) {
-                builder = builder.addTextBody(entry.getKey(), entry.getValue(), TEXT_PLAIN_UTF8);
-            }
-            for (Map.Entry<String, UploadableFile> entry : multipart.getFiles().entrySet()) {
-                builder = builder.addPart(entry.getKey(), new UploadableFileBody(entry.getValue()));
-                hasNegativeContentLength |= entry.getValue().getContentLength() < 0;
-            }
-            delegate = builder.build();
-            isChunked = hasNegativeContentLength;
-
-            Header contentType = delegate.getContentType();
-            if (contentType == null || !(multipart.getContentType()).equals(contentType.getValue())) {
-                throw new IllegalStateException("MultipartEntityBuilder did not create the expected content type");
-            }
+        private EmptyInputStream() {
+            super(new byte[0]);
         }
 
         @Override
-        public boolean isRepeatable() {
-            return false;
-        }
-
-        @Override
-        public boolean isChunked() {
-            return isChunked;
-        }
-
-        @Override
-        public long getContentLength() {
-            return delegate.getContentLength();
-        }
-
-        @Override
-        public Header getContentType() {
-            return delegate.getContentType();
-        }
-
-        @Override
-        public Header getContentEncoding() {
-            return delegate.getContentEncoding();
-        }
-
-        @Override
-        public InputStream getContent() throws IOException {
-            return delegate.getContent();
-        }
-
-        @Override
-        public void writeTo(OutputStream outstream) throws IOException {
-            delegate.writeTo(outstream);
-        }
-
-        @Override
-        public boolean isStreaming() {
-            return true;
-        }
-
-        @Override
-        @Deprecated
-        public void consumeContent() throws IOException {
-            delegate.consumeContent();
-        }
-    }
-
-    private static final class UploadableFileBody implements ContentBody {
-
-        private final ContentBody delegate;
-        private final long contentLength;
-
-        private UploadableFileBody(UploadableFile file) {
-            @SuppressWarnings("resource")
-            InputStream content = file.getContent();
-            delegate = new InputStreamBody(content, ContentType.create(file.getContentType()), file.getFileName());
-            contentLength = Math.max(file.getContentLength(), -1);
-        }
-
-        @Override
-        public String getMimeType() {
-            return delegate.getMimeType();
-        }
-
-        @Override
-        public String getMediaType() {
-            return delegate.getMediaType();
-        }
-
-        @Override
-        public String getSubType() {
-            return delegate.getSubType();
-        }
-
-        @Override
-        public String getCharset() {
-            return delegate.getCharset();
-        }
-
-        @Override
-        public String getTransferEncoding() {
-            return delegate.getTransferEncoding();
-        }
-
-        @Override
-        public long getContentLength() {
-            return contentLength;
-        }
-
-        @Override
-        public String getFilename() {
-            return delegate.getFilename();
-        }
-
-        @Override
-        public void writeTo(OutputStream out) throws IOException {
-            delegate.writeTo(out);
+        public void close() {
+            // nothing to close
         }
     }
 }

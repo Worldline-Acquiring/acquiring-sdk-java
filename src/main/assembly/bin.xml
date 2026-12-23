@@ -33,7 +33,7 @@
             <scope>compile</scope>
             <includes>
                 <include>com.google.code.gson:gson:*</include>
-                <include>org.apache.httpcomponents:httpclient:*</include>
+                <include>org.apache.httpcomponents.client5:httpclient5:*</include>
             </includes>
         </dependencySet>
     </dependencySets>
